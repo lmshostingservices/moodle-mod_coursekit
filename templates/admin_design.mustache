@@ -20,7 +20,7 @@
     Design studio: brand tokens, component switches, live preview and approval.
 
     Example context (json):
-    {"accent": "#0f6cbf", "swatches": [{"hex": "#0f6cbf", "checked": true}], "radii": [{"value": "12", "px": 12, "label": "Rounded", "checked": true}], "components": [{"code": "callout", "name": "Callout", "description": "Notes", "enabled": true, "html": "<div class=\"ck-callout\">Hi</div>"}], "tokens": "--ck-accent:#0f6cbf", "status": {"approved": true, "approvedinfo": "Approved"}, "contrastadjusted": false }
+    {"actionurl": "https://example.com/mod/coursekit/admin.php", "accent": "#0f6cbf", "swatches": [{"hex": "#0f6cbf", "checked": true}], "radii": [{"value": "12", "px": 12, "label": "Rounded", "checked": true}], "components": [{"code": "callout", "name": "Callout", "description": "Notes", "enabled": true, "html": "<div class=\"ck-callout\">Hi</div>"}], "tokens": "--ck-accent:#0f6cbf", "status": {"approved": true, "approvedinfo": "Approved"}, "contrastadjusted": false }
 }}
 <form method="post" action="{{actionurl}}" id="coursekit-designstudio">
     <input type="hidden" name="sesskey" value="{{sesskey}}">
@@ -105,10 +105,10 @@
                 <div class="lx-canvas">
                     <div class="mod-coursekit" style="{{tokens}}" data-coursekit-canvas>
                         {{#components}}
-                        <section class="lx-canvas-item" data-coursekit-item="{{code}}" {{^enabled}}hidden{{/enabled}}>
+                        <div class="lx-canvas-item" data-coursekit-item="{{code}}" {{^enabled}}hidden{{/enabled}}>
                             <p class="lx-eyebrow" style="color: var(--mds-text-muted)">{{name}}</p>
                             {{{html}}}
-                        </section>
+                        </div>
                         {{/components}}
                     </div>
                 </div>
