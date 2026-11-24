@@ -20,7 +20,7 @@
     AI provider, LMS Labs credits and EU AI Act safeguards.
 
     Example context (json):
-    {"enabled": false, "core": true, "lmslabs": false, "retentions": [{"days": 365, "label": "365 days", "selected": true}], "safeguards": [{"ok": true, "title": "Human approval", "body": "Text", "ref": "Art. 14"}]}
+    {"enabled": false, "core": true, "lmslabs": false, "retentions": [{"days": 365, "label": "365 days", "selected": true}], "safeguards": [{"ok": true, "title": "Human approval", "body": "Text", "ref": "Art. 14"}], "dailylimit": 20, "literacyurl": "", "hasoversight": true, "oversight": {"approved": 12, "edited": 9, "percent": 75}, "oversightlow": false}
 }}
 <div class="lx-split">
     <form method="post" action="{{actionurl}}" class="lx-card">
@@ -57,14 +57,32 @@
         </div>
         <div class="mds-field">
             <label for="ck-apiurl">{{#str}} settings_lmslabsapiurl, mod_coursekit {{/str}}</label>
-            <input class="form-control" type="url" id="ck-apiurl" name="lmslabsapiurl" value="{{apiurl}}" placeholder="https://api.example.com">
+            <input class="form-control" type="url" id="ck-apiurl" name="lmslabsapiurl" value="{{apiurl}}" placeholder="https://api.example.com" pattern="https://.+" aria-describedby="ck-apiurl-help">
+            <p class="mds-supporting" id="ck-apiurl-help">{{#str}} settings_lmslabsapiurl_desc, mod_coursekit {{/str}}</p>
         </div>
         <div class="mds-field">
             <label for="ck-apikey">{{#str}} settings_lmslabsapikey, mod_coursekit {{/str}}</label>
             <input class="form-control" type="password" id="ck-apikey" name="lmslabsapikey" value="" autocomplete="off" {{#haskey}}placeholder="{{#str}} keysaved, mod_coursekit {{/str}}"{{/haskey}}>
             <p class="mds-supporting">{{#str}} settings_lmslabsapikey_desc, mod_coursekit {{/str}}</p>
+            {{#haskey}}
+            <div class="form-check mt-1">
+                <input class="form-check-input" type="checkbox" id="ck-removekey" name="removekey" value="1">
+                <label class="form-check-label" for="ck-removekey">{{#str}} removekey, mod_coursekit {{/str}}</label>
+            </div>
+            {{/haskey}}
         </div>
         <hr class="lx-divider">
+        <p class="mds-label">{{#str}} responsibleai, mod_coursekit {{/str}}</p>
+        <div class="mds-field">
+            <label for="ck-dailylimit">{{#str}} settings_dailylimit, mod_coursekit {{/str}}</label>
+            <input class="form-control" type="number" min="0" max="1000" id="ck-dailylimit" name="aidailylimit" value="{{dailylimit}}" aria-describedby="ck-dailylimit-help">
+            <p class="mds-supporting" id="ck-dailylimit-help">{{#str}} settings_dailylimit_desc, mod_coursekit {{/str}}</p>
+        </div>
+        <div class="mds-field">
+            <label for="ck-literacy">{{#str}} settings_literacyurl, mod_coursekit {{/str}}</label>
+            <input class="form-control" type="url" id="ck-literacy" name="ailiteracyurl" value="{{literacyurl}}" aria-describedby="ck-literacy-help">
+            <p class="mds-supporting" id="ck-literacy-help">{{#str}} settings_literacyurl_desc, mod_coursekit {{/str}}</p>
+        </div>
         <div class="mds-field">
             <label for="ck-retention">{{#str}} settings_retention, mod_coursekit {{/str}}</label>
             <select class="form-select custom-select" id="ck-retention" name="logretention">
@@ -80,6 +98,21 @@
         {{#reason}}
         <div class="mds-alert mds-alert--warning" role="status"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><div><p class="mds-alert-title">{{#str}} ai_notready, mod_coursekit {{/str}}</p><p>{{reason}}</p></div></div>
         {{/reason}}
+        {{#hasoversight}}
+        <div class="lx-card mb-3">
+            <div class="lx-stat-tile">
+                <span class="lx-icon lx-icon--intro"><i class="fa-solid fa-user-pen" aria-hidden="true"></i></span>
+                <div>
+                    <div class="lx-eyebrow">{{#str}} oversight_title, mod_coursekit {{/str}}</div>
+                    <div class="lx-stat">{{oversight.percent}}%</div>
+                    <p class="lx-muted mb-0">{{#str}} oversight_desc, mod_coursekit, {"edited": {{oversight.edited}}, "approved": {{oversight.approved}}} {{/str}}</p>
+                </div>
+            </div>
+            {{#oversightlow}}
+            <div class="mds-alert mds-alert--warning mt-3 mb-0" role="status"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><div><p>{{#str}} oversight_low, mod_coursekit {{/str}}</p></div></div>
+            {{/oversightlow}}
+        </div>
+        {{/hasoversight}}
         <div class="lx-card">
             <p class="lx-eyebrow">{{#str}} euaiact, mod_coursekit {{/str}}</p>
             <h3 class="h5">{{#str}} safeguards, mod_coursekit {{/str}}</h3>

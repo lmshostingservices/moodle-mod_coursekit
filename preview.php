@@ -57,10 +57,10 @@ $html = file_rewrite_pluginfile_urls(
     template_manager::FILEAREA,
     $template->id
 );
-$html = format_text(
+$html = content::format(
     content::apply_placeholders($html, content::sample_values()),
-    $template->contentformat,
-    ['context' => $context]
+    (int) $template->contentformat,
+    $context
 );
 
 echo $OUTPUT->header();

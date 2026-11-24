@@ -47,12 +47,12 @@ class starter_templates {
 <div class="ck-stat"><span class="ck-stat__value">[4]</span><span class="ck-stat__label">assessments</span></div>
 <div class="ck-stat"><span class="ck-stat__value">[6 h]</span><span class="ck-stat__label">per week</span></div>
 </div>
-<h4>What you will learn</h4>
-<ul class="ck-checklist">
+<div class="ck-outcomes ck-outcomes--auto"><p class="ck-outcomes__title">What you will learn</p>
+<ul>
 <li>[Learning outcome 1]</li>
 <li>[Learning outcome 2]</li>
 <li>[Learning outcome 3]</li>
-</ul>
+</ul></div>
 <h4>How the course is organised</h4>
 <table class="ck-table">
 <thead><tr><th scope="col">Week</th><th scope="col">Topic</th><th scope="col">Key tasks</th></tr></thead>
@@ -70,8 +70,8 @@ class starter_templates {
 <tr><td>[Assessment 2]</td><td>[Type]</td><td>[Date]</td></tr>
 </tbody>
 </table>
-<div class="ck-callout ck-callout--info"><p class="ck-callout__title">Your teaching team</p>
-<p>{teachers}. Message us any time through {sitename}.</p></div>
+<div class="ck-contact"><p class="ck-contact__name">{teachers}</p>
+<p>Your teaching team. Message us any time through {sitename}.</p></div>
 HTML
 ,
             'intro' => <<<'HTML'

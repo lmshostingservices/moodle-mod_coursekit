@@ -46,12 +46,12 @@ class cleanup_ailog extends \core\task\scheduled_task {
      */
     public function execute() {
         global $DB;
-        $days = (int) (get_config('mod_coursekit', 'logretention') ?: 365);
+        $days = max(180, (int) (get_config('mod_coursekit', 'logretention') ?: 365));
         $DB->delete_records_select('coursekit_ailog', 'timecreated < :cutoff', ['cutoff' => time() - $days * DAYSECS]);
         $DB->set_field_select(
             'coursekit_ailog',
             'status',
-            \mod_coursekit\local\ai::STATUS_REJECTED,
+            \mod_coursekit\local\ai::STATUS_EXPIRED,
             'status = :pending AND timecreated < :stale',
             ['pending' => \mod_coursekit\local\ai::STATUS_PENDING, 'stale' => time() - DAYSECS]
         );

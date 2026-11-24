@@ -45,7 +45,17 @@ class lmslabs_client {
      * @return bool
      */
     public static function configured(): bool {
-        return self::base_url() !== '' && (string) get_config('mod_coursekit', 'lmslabsapikey') !== '';
+        return self::valid_url(self::base_url()) && (string) get_config('mod_coursekit', 'lmslabsapikey') !== '';
+    }
+
+    /**
+     * Only secure https URLs are used, so the API key is never sent in clear text.
+     *
+     * @param string $url
+     * @return bool
+     */
+    public static function valid_url(string $url): bool {
+        return (bool) preg_match('~^https://[^\s/?#]+~i', $url) && clean_param($url, PARAM_URL) === $url;
     }
 
     /**
@@ -73,10 +83,11 @@ class lmslabs_client {
      * @param string $method GET or POST.
      * @param string $path
      * @param array $payload
+     * @param int $timeout Seconds to wait for the whole request.
      * @return array Decoded JSON.
      * @throws \moodle_exception
      */
-    protected static function request(string $method, string $path, array $payload = []): array {
+    protected static function request(string $method, string $path, array $payload = [], int $timeout = 120): array {
         global $CFG;
         require_once($CFG->libdir . '/filelib.php');
         $curl = new \curl();
@@ -86,20 +97,28 @@ class lmslabs_client {
             'Accept: application/json',
             'X-LMSLabs-Site: ' . self::site_id(),
         ]);
-        $options = ['CURLOPT_TIMEOUT' => 120, 'CURLOPT_CONNECTTIMEOUT' => 10];
+        if (!self::configured()) {
+            throw new \moodle_exception('lmslabs_notconfigured', 'mod_coursekit');
+        }
+        $options = ['CURLOPT_TIMEOUT' => $timeout, 'CURLOPT_CONNECTTIMEOUT' => min(10, $timeout)];
         $url = self::base_url() . $path;
+        // Check Moodle's blocked hosts list first, so a blocked URL gives a clear message instead of a cURL error.
+        if ((new \core\files\curl_security_helper())->url_is_blocked($url)) {
+            throw new \moodle_exception('lmslabs_blocked', 'mod_coursekit');
+        }
         $body = $method === 'POST' ? $curl->post($url, json_encode($payload), $options) : $curl->get($url, [], $options);
         $info = $curl->get_info();
         $code = (int) ($info['http_code'] ?? 0);
+        if ($code === 402) {
+            throw new \moodle_exception('lmslabs_nocredits', 'mod_coursekit');
+        }
         $data = json_decode((string) $body, true);
         if ($curl->get_errno() || !is_array($data)) {
             throw new \moodle_exception('lmslabs_unreachable', 'mod_coursekit');
         }
-        if ($code === 402) {
-            throw new \moodle_exception('lmslabs_nocredits', 'mod_coursekit');
-        }
         if ($code >= 400 || empty($data['success'])) {
-            throw new \moodle_exception('ai_error', 'mod_coursekit', '', s($data['error'] ?? ('HTTP ' . $code)));
+            $error = is_string($data['error'] ?? null) ? $data['error'] : 'HTTP ' . $code;
+            throw new \moodle_exception('ai_error', 'mod_coursekit', '', shorten_text(strip_tags($error), 200));
         }
         return $data;
     }
@@ -117,15 +136,21 @@ class lmslabs_client {
             'plugin' => 'mod_coursekit',
             'pluginversion' => get_config('mod_coursekit', 'version'),
         ]);
+        $balance = isset($data['credits_remaining']) ? (int) $data['credits_remaining'] : null;
+        if ($balance !== null) {
+            \cache::make('mod_coursekit', 'credits')->set('balance', $balance);
+        }
         return [
             'content' => (string) ($data['content'] ?? ''),
             'credits' => (int) ($data['credits_used'] ?? 0),
-            'balance' => isset($data['credits_remaining']) ? (int) $data['credits_remaining'] : null,
+            'balance' => $balance,
+            'model' => (string) ($data['model'] ?? $data['request_id'] ?? ''),
         ];
     }
 
     /**
-     * Current credit balance, or null when it cannot be read.
+     * Current credit balance, or null when it cannot be read. Cached for five minutes and read with a short
+     * timeout, so a slow service never holds up the admin centre.
      *
      * @return int|null
      */
@@ -133,11 +158,18 @@ class lmslabs_client {
         if (!self::configured()) {
             return null;
         }
-        try {
-            $data = self::request('GET', self::PATH_CREDITS);
-            return isset($data['credits_remaining']) ? (int) $data['credits_remaining'] : null;
-        } catch (\moodle_exception $e) {
-            return null;
+        $cache = \cache::make('mod_coursekit', 'credits');
+        $cached = $cache->get('balance');
+        if ($cached !== false) {
+            return $cached === -1 ? null : (int) $cached;
         }
+        try {
+            $data = self::request('GET', self::PATH_CREDITS, [], 5);
+            $balance = isset($data['credits_remaining']) ? (int) $data['credits_remaining'] : null;
+        } catch (\moodle_exception $e) {
+            $balance = null;
+        }
+        $cache->set('balance', $balance ?? -1);
+        return $balance;
     }
 }

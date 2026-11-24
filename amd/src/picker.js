@@ -64,10 +64,26 @@ export const init = () => {
         modeCards.hidden = !source;
     };
 
+    // A blank block has no template to follow, so it is always an editable copy. This also shows the editor.
+    let forcedCopy = false;
+    const syncBlankMode = () => {
+        if (templateSelect.value === '0' && modeSelect.value !== '1') {
+            setSelect(modeSelect, '1');
+            forcedCopy = true;
+        } else if (templateSelect.value !== '0' && forcedCopy) {
+            setSelect(modeSelect, '0');
+            forcedCopy = false;
+        }
+    };
+
     picker.querySelectorAll('input[name="coursekit_pick"]').forEach((input) => {
         input.addEventListener('change', () => {
             setSelect(templateSelect, input.value);
             showPreview(input.value);
+            syncBlankMode();
+            picker.querySelectorAll('input[name="coursekit_mode"]').forEach((mode) => {
+                mode.checked = mode.value === modeSelect.value;
+            });
         });
     });
     picker.querySelectorAll('input[name="coursekit_mode"]').forEach((input) => {
@@ -79,4 +95,22 @@ export const init = () => {
         current.checked = true;
     }
     showPreview(templateSelect.value);
+    syncBlankMode();
+
+    // Filter the template cards by name or description.
+    const search = picker.querySelector('[data-coursekit-pickersearch]');
+    if (search) {
+        search.addEventListener('input', () => {
+            const term = search.value.trim().toLowerCase();
+            picker.querySelectorAll('[data-coursekit-pickergroup]').forEach((group) => {
+                let shown = 0;
+                group.querySelectorAll('[data-coursekit-pickercard]').forEach((card) => {
+                    const match = term === '' || card.textContent.toLowerCase().includes(term);
+                    card.hidden = !match;
+                    shown += match ? 1 : 0;
+                });
+                group.hidden = shown === 0;
+            });
+        });
+    }
 };

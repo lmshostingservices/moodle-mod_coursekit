@@ -131,6 +131,24 @@ class template_manager {
     }
 
     /**
+     * How many linked blocks and courses follow a template.
+     *
+     * @param int $id
+     * @return array blocks (int), courses (int).
+     */
+    public static function linked_usage(int $id): array {
+        global $DB;
+        $params = ['templateid' => $id, 'mode' => content::MODE_LINKED];
+        return [
+            'blocks' => $DB->count_records('coursekit', $params),
+            'courses' => (int) $DB->count_records_sql(
+                'SELECT COUNT(DISTINCT course) FROM {coursekit} WHERE templateid = :templateid AND mode = :mode',
+                $params
+            ),
+        ];
+    }
+
+    /**
      * Create a template.
      *
      * @param \stdClass $data name, category, description, content, contentformat, enabled.
@@ -166,9 +184,10 @@ class template_manager {
      * Update a template. The version goes up when the content changes.
      *
      * @param \stdClass $data Must include id.
+     * @param bool $bumpversion Raise the version when the content changes (false while creating a template).
      * @return \stdClass The saved record.
      */
-    public static function update(\stdClass $data): \stdClass {
+    public static function update(\stdClass $data, bool $bumpversion = true): \stdClass {
         global $DB, $USER;
         $current = $DB->get_record('coursekit_template', ['id' => $data->id], '*', MUST_EXIST);
         $record = clone $current;
@@ -183,12 +202,15 @@ class template_manager {
         if (!in_array($record->category, self::CATEGORIES)) {
             $record->category = 'custom';
         }
-        if ($record->content !== $current->content) {
+        if ($bumpversion && $record->content !== $current->content) {
             $record->version = $current->version + 1;
         }
         $record->usermodified = $USER->id ?? 0;
         $record->timemodified = time();
         $DB->update_record('coursekit_template', $record);
+        if ((int) $record->version !== (int) $current->version) {
+            \mod_coursekit\task\refresh_linked_blocks::queue((int) $record->id);
+        }
         \mod_coursekit\event\template_updated::create([
             'objectid' => $record->id,
             'context' => context_system::instance(),
@@ -228,6 +250,9 @@ class template_manager {
      */
     public static function duplicate(int $id): int {
         $template = self::get($id);
+        if (!$template) {
+            throw new \moodle_exception('invalidrecord', 'error');
+        }
         $copy = clone $template;
         unset($copy->id);
         $copy->name = get_string('duplicatesuffix', 'mod_coursekit', $template->name);

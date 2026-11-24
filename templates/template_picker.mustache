@@ -20,13 +20,19 @@
     Visual template picker for the activity settings form, with a live preview using this course's details.
 
     Example context (json):
-    {"tokens": "--ck-accent:#0f6cbf", "groups": [{"name": "Course outline", "cards": [{"id": 1, "name": "Course outline", "description": "Outline", "category": "outline", "icon": "fa-list-check", "version": "Version 2", "selected": true, "preview": "<p>Hi</p>"}]}], "blankselected": false}
+    {"tokens": "--ck-accent:#0f6cbf", "showsearch": true, "groups": [{"name": "Course outline", "cards": [{"id": 1, "name": "Course outline", "description": "Outline", "category": "outline", "icon": "fa-list-check", "version": "Version 2", "selected": true, "preview": "<p>Hi</p>"}]}], "blankselected": false}
 }}
 <div class="coursekit-ui" data-coursekit-templatepicker>
     <p class="mds-label mb-1">{{#str}} picker_title, mod_coursekit {{/str}}</p>
     <p class="mds-supporting mt-0">{{#str}} picker_desc, mod_coursekit {{/str}}</p>
     <div class="lx-split lx-split--studio">
         <div>
+            {{#showsearch}}
+            <div class="lx-pickersearch mb-3">
+                <label class="mds-label" for="ck-picker-search">{{#str}} picker_search, mod_coursekit {{/str}}</label>
+                <input type="search" class="form-control" id="ck-picker-search" data-coursekit-pickersearch autocomplete="off">
+            </div>
+            {{/showsearch}}
             <div class="lx-picker" role="radiogroup" aria-label="{{#str}} picker_title, mod_coursekit {{/str}}">
                 <div>
                     <input class="mds-choicebox-input" type="radio" name="coursekit_pick" id="ck-pick-0" value="0" {{#blankselected}}checked{{/blankselected}}>
@@ -37,10 +43,11 @@
                 </div>
             </div>
             {{#groups}}
+            <div data-coursekit-pickergroup>
             <p class="lx-eyebrow lx-pickergroup">{{name}}</p>
             <div class="lx-picker" role="radiogroup" aria-label="{{name}}">
                 {{#cards}}
-                <div>
+                <div data-coursekit-pickercard>
                     <input class="mds-choicebox-input" type="radio" name="coursekit_pick" id="ck-pick-{{id}}" value="{{id}}" {{#selected}}checked{{/selected}}>
                     <label class="mds-choicebox" for="ck-pick-{{id}}">
                         <span class="lx-icon lx-icon--sm lx-icon--{{category}}"><i class="fa-solid {{icon}}" aria-hidden="true"></i></span>
@@ -53,6 +60,7 @@
                     <template data-coursekit-previewfor="{{id}}">{{{preview}}}</template>
                 </div>
                 {{/cards}}
+            </div>
             </div>
             {{/groups}}
         </div>

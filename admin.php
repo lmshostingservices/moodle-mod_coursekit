@@ -88,13 +88,28 @@ if ($action !== '') {
                 $provider === ai::PROVIDER_LMSLABS ? ai::PROVIDER_LMSLABS : ai::PROVIDER_CORE,
                 'mod_coursekit'
             );
-            set_config('lmslabsapiurl', optional_param('lmslabsapiurl', '', PARAM_URL), 'mod_coursekit');
+            $apiurl = trim(optional_param('lmslabsapiurl', '', PARAM_RAW_TRIMMED));
+            $message = get_string('changessaved');
+            $tone = \core\output\notification::NOTIFY_SUCCESS;
+            if ($apiurl === '' || lmslabs_client::valid_url($apiurl)) {
+                set_config('lmslabsapiurl', $apiurl, 'mod_coursekit');
+            } else {
+                $message = get_string('lmslabs_httpsonly', 'mod_coursekit');
+                $tone = \core\output\notification::NOTIFY_WARNING;
+            }
             $key = optional_param('lmslabsapikey', '', PARAM_RAW_TRIMMED);
-            if ($key !== '') {
+            if (optional_param('removekey', 0, PARAM_BOOL)) {
+                set_config('lmslabsapikey', '', 'mod_coursekit');
+            } else if ($key !== '') {
                 set_config('lmslabsapikey', $key, 'mod_coursekit');
             }
-            set_config('logretention', optional_param('logretention', 365, PARAM_INT), 'mod_coursekit');
-            redirect($baseurl, get_string('changessaved'), null, \core\output\notification::NOTIFY_SUCCESS);
+            \cache::make('mod_coursekit', 'credits')->purge();
+            $retention = optional_param('logretention', 365, PARAM_INT);
+            set_config('logretention', in_array($retention, ai::RETENTIONS) ? $retention : 365, 'mod_coursekit');
+            set_config('aidailylimit', max(0, min(1000, optional_param('aidailylimit', 0, PARAM_INT))), 'mod_coursekit');
+            $literacy = optional_param('ailiteracyurl', '', PARAM_URL);
+            set_config('ailiteracyurl', preg_match('~^https?://~i', $literacy) ? $literacy : '', 'mod_coursekit');
+            redirect($baseurl, $message, null, $tone);
             break;
         case 'design/downloadprompt':
             send_file(design_system::ai_prompt(), 'course-kit-ai-style-prompt.md', 0, 0, true, true, 'text/markdown');
@@ -295,6 +310,7 @@ switch ($tab) {
             'components' => $components,
             'tokens' => design_system::style_tokens(),
             'status' => design_system::status(),
+            'contrastadjusted' => !design_system::accent_check()['lightok'],
             'aiprompt' => design_system::ai_prompt(),
             'downloadurl' => (new moodle_url($baseurl, ['action' => 'downloadprompt', 'sesskey' => sesskey()]))->out(false),
         ];
@@ -308,9 +324,10 @@ switch ($tab) {
         $enabled = (bool) get_config('mod_coursekit', 'enableai');
         $retention = (int) (get_config('mod_coursekit', 'logretention') ?: 365);
         $retentions = [];
-        foreach ([90, 180, 365, 730, 1825] as $days) {
+        foreach (ai::RETENTIONS as $days) {
             $retentions[] = ['days' => $days, 'label' => get_string('numdays', '', $days), 'selected' => $days === $retention];
         }
+        $oversight = ai::oversight_stats();
         $check = fn($ok, $title, $ref) => ['ok' => $ok, 'title' => get_string('safeguard_' . $title, 'mod_coursekit'),
             'body' => get_string('safeguard_' . $title . '_desc', 'mod_coursekit'), 'ref' => $ref];
         $context['ai'] = [
@@ -322,51 +339,114 @@ switch ($tab) {
             'balance' => $balance,
             'hasbalance' => $balance !== null,
             'retentions' => $retentions,
+            'dailylimit' => ai::daily_limit(),
+            'literacyurl' => (string) get_config('mod_coursekit', 'ailiteracyurl'),
+            'oversight' => $oversight,
+            'oversightlow' => $oversight['percent'] !== null && $oversight['approved'] >= 10 && $oversight['percent'] < 5,
+            'hasoversight' => $oversight['approved'] > 0,
             'coreaiurl' => (new moodle_url('/admin/settings.php', ['section' => 'aiprovider']))->out(false),
             'designurl' => (new moodle_url('/mod/coursekit/admin.php', ['tab' => 'design']))->out(false),
             'reason' => ai::unavailable_reason(),
             'safeguards' => [
                 $check($ds, 'design', ''),
                 $check(true, 'human', get_string('ref_art14', 'mod_coursekit')),
+                $check(true, 'oversight', get_string('ref_art14', 'mod_coursekit')),
                 $check(true, 'label', get_string('ref_art50', 'mod_coursekit')),
-                $check(true, 'notice', get_string('ref_art4', 'mod_coursekit')),
+                $check((bool) get_config('mod_coursekit', 'ailiteracyurl'), 'notice', get_string('ref_art4', 'mod_coursekit')),
                 $check(true, 'log', get_string('ref_art12', 'mod_coursekit')),
                 $check(true, 'data', get_string('ref_gdpr', 'mod_coursekit')),
                 $check(true, 'optin', ''),
+                $check(ai::daily_limit() > 0, 'limit', ''),
             ],
         ];
         break;
 
     case 'log':
         $page = optional_param('page', 0, PARAM_INT);
+        $status = optional_param('status', '', PARAM_ALPHA);
+        $download = optional_param('download', '', PARAM_ALPHA);
         $perpage = 25;
-        $total = $DB->count_records('coursekit_ailog');
+        $where = '';
+        $params = [];
+        if (in_array($status, ai::STATUSES)) {
+            $where = 'WHERE l.status = :status';
+            $params['status'] = $status;
+        }
         $userfields = \core_user\fields::for_name()->get_sql('u', false, '', '', false)->selects;
-        $rows = $DB->get_records_sql("SELECT l.*, $userfields
-                                        FROM {coursekit_ailog} l
-                                   LEFT JOIN {user} u ON u.id = l.userid
-                                    ORDER BY l.timecreated DESC, l.id DESC", [], $page * $perpage, $perpage);
+        $sql = "SELECT l.*, $userfields
+                  FROM {coursekit_ailog} l
+             LEFT JOIN {user} u ON u.id = l.userid
+                       $where
+              ORDER BY l.timecreated DESC, l.id DESC";
+        $reviewers = [];
+        $reviewername = function (int $userid) use (&$reviewers): string {
+            if (!$userid) {
+                return '';
+            }
+            if (!isset($reviewers[$userid])) {
+                $user = \core_user::get_user($userid);
+                $reviewers[$userid] = $user ? fullname($user) : '';
+            }
+            return $reviewers[$userid];
+        };
+        $dateformat = get_string('strftimedatetimeshort', 'langconfig');
+        $describe = fn($row) => [
+            'time' => userdate($row->timecreated, get_string('strftimedatetimeshort', 'langconfig')),
+            'user' => fullname($row),
+            'target' => get_string('logtarget_' . $row->target, 'mod_coursekit'),
+            'provider' => $row->provider ? get_string('provider_' . $row->provider, 'mod_coursekit') : '',
+            'model' => (string) $row->model,
+            'credits' => $row->credits,
+            'status' => get_string('ailog_status_' . $row->status, 'mod_coursekit'),
+            'reviewer' => $reviewername((int) $row->reviewedby),
+            'reviewtime' => $row->timereviewed ? userdate($row->timereviewed, $dateformat) : '',
+            'edited' => $row->status === ai::STATUS_APPROVED ? get_string($row->edited ? 'yes' : 'no') : '',
+            'sanitised' => $row->sanitised,
+            'prompt' => $row->prompt,
+            'response' => $row->response,
+            'final' => (string) $row->finalcontent,
+        ];
+        if ($download === 'csv') {
+            $columns = ['time' => get_string('date'), 'user' => get_string('user'),
+                'target' => get_string('ailog_target', 'mod_coursekit'), 'provider' => get_string('provider', 'mod_coursekit'),
+                'model' => get_string('model', 'mod_coursekit'), 'credits' => get_string('credits', 'mod_coursekit'),
+                'status' => get_string('status'), 'reviewer' => get_string('reviewer', 'mod_coursekit'),
+                'reviewtime' => get_string('reviewedon', 'mod_coursekit'),
+                'edited' => get_string('editedbyreviewer', 'mod_coursekit'),
+                'sanitised' => get_string('ds_changes', 'mod_coursekit'), 'prompt' => get_string('prompt', 'mod_coursekit'),
+                'response' => get_string('response', 'mod_coursekit'), 'final' => get_string('finalcontent', 'mod_coursekit')];
+            $rs = $DB->get_recordset_sql($sql, $params);
+            \core\dataformat::download_data(
+                'coursekit-ai-log-' . date('Ymd'),
+                'csv',
+                $columns,
+                $rs,
+                fn($row) => array_intersect_key($describe($row), $columns)
+            );
+            $rs->close();
+            die();
+        }
+        $total = $DB->count_records_sql("SELECT COUNT(1) FROM {coursekit_ailog} l $where", $params);
+        $rows = $DB->get_records_sql($sql, $params, $page * $perpage, $perpage);
         $tones = [ai::STATUS_APPROVED => 'success', ai::STATUS_PENDING => 'warning', ai::STATUS_REJECTED => 'secondary',
-            ai::STATUS_FAILED => 'danger'];
+            ai::STATUS_FAILED => 'danger', ai::STATUS_EXPIRED => 'secondary'];
         $entries = [];
         foreach ($rows as $row) {
-            $entries[] = [
-                'time' => userdate($row->timecreated, get_string('strftimedatetimeshort', 'langconfig')),
-                'user' => fullname($row),
-                'target' => get_string('logtarget_' . $row->target, 'mod_coursekit'),
-                'provider' => $row->provider ? get_string('provider_' . $row->provider, 'mod_coursekit') : '',
-                'credits' => $row->credits,
-                'status' => get_string('ailog_status_' . $row->status, 'mod_coursekit'),
-                'tone' => $tones[$row->status] ?? 'secondary',
-                'sanitised' => $row->sanitised,
-                'prompt' => $row->prompt,
-                'response' => $row->response,
-            ];
+            $entries[] = ['tone' => $tones[$row->status] ?? 'secondary'] + $describe($row);
         }
+        $statuses = [['value' => '', 'label' => get_string('all', 'mod_coursekit'), 'selected' => $status === '']];
+        foreach (ai::STATUSES as $code) {
+            $statuses[] = ['value' => $code, 'label' => get_string('ailog_status_' . $code, 'mod_coursekit'),
+                'selected' => $status === $code];
+        }
+        $filterurl = new moodle_url($baseurl, $status ? ['status' => $status] : []);
         $context['log'] = [
             'entries' => $entries,
             'hasentries' => !empty($entries),
-            'paging' => $OUTPUT->paging_bar($total, $page, $perpage, $baseurl),
+            'statuses' => $statuses,
+            'filteraction' => $baseurl->out_omit_querystring(),
+            'downloadurl' => (new moodle_url($filterurl, ['download' => 'csv']))->out(false),
+            'paging' => $OUTPUT->paging_bar($total, $page, $perpage, $filterurl),
         ];
         break;
 }

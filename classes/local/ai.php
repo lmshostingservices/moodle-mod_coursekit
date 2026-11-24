@@ -43,6 +43,17 @@ class ai {
     public const STATUS_REJECTED = 'rejected';
     /** @var string The provider returned an error. */
     public const STATUS_FAILED = 'failed';
+    /** @var string Nobody reviewed the draft in time, so it was never published. */
+    public const STATUS_EXPIRED = 'expired';
+
+    /** @var string[] Every log status. */
+    public const STATUSES = ['pending', 'approved', 'rejected', 'expired', 'failed'];
+
+    /** @var int[] Log retention choices in days (at least six months). */
+    public const RETENTIONS = [180, 365, 730, 1825];
+
+    /** @var int Default number of AI requests one person can make in 24 hours. */
+    public const DEFAULT_DAILY_LIMIT = 20;
 
     /** @var string Use the Moodle AI subsystem and the provider the site set up. */
     public const PROVIDER_CORE = 'core';
@@ -141,6 +152,48 @@ class ai {
     }
 
     /**
+     * The AI usage policy the user must accept.
+     *
+     * @return string HTML.
+     */
+    public static function policy_text(): string {
+        if (self::provider() === self::PROVIDER_LMSLABS) {
+            return get_string('ai_policy_lmslabs', 'mod_coursekit');
+        }
+        return get_string('userpolicy', 'core_ai');
+    }
+
+    /**
+     * Daily request limit per person, 0 for no limit.
+     *
+     * @return int
+     */
+    public static function daily_limit(): int {
+        $limit = get_config('mod_coursekit', 'aidailylimit');
+        return $limit === false ? self::DEFAULT_DAILY_LIMIT : max(0, (int) $limit);
+    }
+
+    /**
+     * How many more requests the user can make today, or null when there is no limit.
+     *
+     * @param int $userid
+     * @return int|null
+     */
+    public static function requests_left(int $userid): ?int {
+        global $DB;
+        $limit = self::daily_limit();
+        if (!$limit) {
+            return null;
+        }
+        $used = $DB->count_records_select(
+            'coursekit_ailog',
+            'userid = :userid AND timecreated > :since',
+            ['userid' => $userid, 'since' => time() - DAYSECS]
+        );
+        return max(0, $limit - $used);
+    }
+
+    /**
      * Build the prompt sent to the provider. Only course-level details are included, never learner data.
      *
      * @param string $brief What the user asked for.
@@ -160,6 +213,13 @@ class ai {
                 $lines[] = 'Area: ' . html_entity_decode($values['coursecategory']);
             }
             $lines[] = 'Dates: ' . $values['startdate'] . ' to ' . $values['enddate'];
+            $outcomes = content::course_outcomes($course);
+            if ($outcomes) {
+                $lines[] = 'Learning outcomes set in Moodle for this course (use these exactly; do not invent others):';
+                foreach ($outcomes as $outcome) {
+                    $lines[] = '- ' . $outcome['name'];
+                }
+            }
         } else {
             $lines[] = 'This is a reusable template for many courses, so use the placeholders for course details.';
         }
@@ -182,6 +242,9 @@ class ai {
      */
     public static function generate(\context $context, string $prompt, string $target, int $targetid): int {
         global $DB, $USER;
+        if (self::requests_left($USER->id) === 0) {
+            throw new \moodle_exception('ai_limitreached', 'mod_coursekit', '', self::daily_limit());
+        }
         $log = (object) [
             'userid' => $USER->id,
             'contextid' => $context->id,
@@ -200,15 +263,18 @@ class ai {
         $log->id = $DB->insert_record('coursekit_ailog', $log);
 
         try {
-            [$raw, $credits] = self::call_provider($context, $prompt);
-        } catch (\moodle_exception $e) {
+            [$raw, $credits, $model] = self::call_provider($context, $prompt);
+        } catch (\Throwable $e) {
             $DB->update_record('coursekit_ailog', (object) ['id' => $log->id, 'status' => self::STATUS_FAILED,
                 'response' => $e->getMessage()]);
-            throw $e;
+            if ($e instanceof \moodle_exception) {
+                throw $e;
+            }
+            throw new \moodle_exception('lmslabs_unreachable', 'mod_coursekit');
         }
         [$html, $changes] = design_system::enforce(self::clean_output($raw));
         $DB->update_record('coursekit_ailog', (object) ['id' => $log->id, 'response' => $html,
-            'credits' => $credits, 'sanitised' => $changes]);
+            'credits' => $credits, 'sanitised' => $changes, 'model' => \core_text::substr($model, 0, 100)]);
 
         \mod_coursekit\event\ai_content_generated::create([
             'objectid' => $log->id,
@@ -223,14 +289,14 @@ class ai {
      *
      * @param \context $context
      * @param string $prompt
-     * @return array [string generated text, int credits charged].
+     * @return array [string generated text, int credits charged, string model or request id].
      * @throws \moodle_exception
      */
     protected static function call_provider(\context $context, string $prompt): array {
         global $USER;
         if (self::provider() === self::PROVIDER_LMSLABS) {
             $result = lmslabs_client::generate($prompt);
-            return [$result['content'], $result['credits']];
+            return [$result['content'], $result['credits'], $result['model']];
         }
         $action = new \core_ai\aiactions\generate_text(
             contextid: $context->id,
@@ -240,9 +306,14 @@ class ai {
         $manager = \core\di::get(\core_ai\manager::class);
         $response = $manager->process_action($action);
         if (!$response->get_success()) {
-            throw new \moodle_exception('ai_error', 'mod_coursekit', '', s($response->get_errormessage()));
+            throw new \moodle_exception('ai_error', 'mod_coursekit', '', $response->get_errormessage());
         }
-        return [(string) ($response->get_response_data()['generatedcontent'] ?? ''), 0];
+        $data = $response->get_response_data();
+        $model = method_exists($response, 'get_model_used') ? (string) $response->get_model_used() : '';
+        if ($model === '' && !empty($data['id'])) {
+            $model = (string) $data['id'];
+        }
+        return [(string) ($data['generatedcontent'] ?? ''), 0, $model];
     }
 
     /**
@@ -260,6 +331,37 @@ class ai {
         }
         $paragraphs = preg_split('/\n\s*\n/', $text);
         return implode("\n", array_map(fn($p) => '<p>' . nl2br(s(trim($p))) . '</p>', $paragraphs));
+    }
+
+    /**
+     * Compare HTML loosely: ignore whitespace differences the editor adds.
+     *
+     * @param string $html
+     * @return string
+     */
+    protected static function normalise(string $html): string {
+        return trim(preg_replace('/\s+/', ' ', preg_replace('/>\s+</', '><', $html)));
+    }
+
+    /**
+     * Share of approved drafts the reviewer changed before publishing, over the last 90 days.
+     *
+     * @return array approved (int), edited (int), percent (int|null).
+     */
+    public static function oversight_stats(): array {
+        global $DB;
+        $params = ['status' => self::STATUS_APPROVED, 'since' => time() - 90 * DAYSECS];
+        $approved = $DB->count_records_select('coursekit_ailog', 'status = :status AND timereviewed > :since', $params);
+        $edited = $DB->count_records_select(
+            'coursekit_ailog',
+            'status = :status AND timereviewed > :since AND edited = 1',
+            $params
+        );
+        return [
+            'approved' => $approved,
+            'edited' => $edited,
+            'percent' => $approved ? (int) round(100 * $edited / $approved) : null,
+        ];
     }
 
     /**
@@ -287,8 +389,9 @@ class ai {
      * @param \stdClass $log
      * @param string $status
      * @param int $targetid Final target id (for new templates).
+     * @param string|null $final The approved content, for the record.
      */
-    public static function close(\stdClass $log, string $status, int $targetid = 0): void {
+    public static function close(\stdClass $log, string $status, int $targetid = 0, ?string $final = null): void {
         global $DB, $USER;
         $update = (object) [
             'id' => $log->id,
@@ -296,6 +399,10 @@ class ai {
             'reviewedby' => $USER->id,
             'timereviewed' => time(),
         ];
+        if ($final !== null) {
+            $update->finalcontent = $final;
+            $update->edited = (int) (self::normalise($final) !== self::normalise((string) $log->response));
+        }
         if ($targetid) {
             $update->targetid = $targetid;
         }

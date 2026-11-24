@@ -123,7 +123,9 @@ class mod_coursekit_mod_form extends moodleform_mod {
             'tokens' => design_system::style_tokens(),
             'groups' => [],
             'blankselected' => $current === 0,
+            'showsearch' => count($groups, COUNT_RECURSIVE) - count($groups) > 7,
         ];
+        $templates = template_manager::get_all(null, true);
         $count = 0;
         foreach ($groups as $label => $options) {
             $category = $categories[$label] ?? null;
@@ -132,7 +134,7 @@ class mod_coursekit_mod_form extends moodleform_mod {
             }
             $cards = [];
             foreach (array_keys($options) as $id) {
-                $template = template_manager::get((int) $id);
+                $template = $templates[(int) $id] ?? null;
                 if (!$template) {
                     continue;
                 }
@@ -146,10 +148,10 @@ class mod_coursekit_mod_form extends moodleform_mod {
                         template_manager::FILEAREA,
                         $template->id
                     );
-                    $preview = format_text(
-                        content::apply_placeholders($html, $values),
-                        $template->contentformat,
-                        ['context' => $this->context ?? \context_course::instance($course->id), 'noclean' => false]
+                    $preview = content::format(
+                        content::apply_outcomes(content::apply_placeholders($html, $values), $course),
+                        (int) $template->contentformat,
+                        $this->context ?? \context_course::instance($course->id)
                     );
                 }
                 $cards[] = [

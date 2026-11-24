@@ -1,5 +1,35 @@
 # Changes
 
+## 1.2.0 (2026-11-24)
+
+Fixed
+- Accordions now work for learners on Moodle 4.5 to 5.2. Moodle's HTML cleaner only accepts them from 5.3, so all five starter templates lost their FAQ sections on older versions.
+- The Library link in each activity's settings menu opened a missing page.
+- Ticking "Includes AI-generated text" no longer deletes your own images, video and audio.
+- Choosing "Start from a blank block" now shows the editor straight away.
+- New templates start at version 1 (they started at 2).
+- Duplicating a missing template shows an error instead of a fatal error.
+
+Added
+- Eight new components: learning outcomes, timeline, key terms, quote, contact card, resource list, button link and image with caption, plus an Important callout. Sites that already approved their design system keep their approved list; switch the new components on in the design studio.
+- Learning outcomes block that shows the course's Moodle learning outcomes, with a link to Moodle 5.3's learning outcomes page. AI drafts for a course are told its real outcomes.
+- Responsible AI (EU AI Act): the AI policy is shown before it is accepted, a daily AI request limit per person, an optional link to your AI guidance (Art. 4), the log keeps the published content, whether the reviewer changed the draft and the model used, an oversight figure in the admin centre, log filters and CSV download, and retention of at least six months. Unreviewed drafts are now logged as Expired.
+- Search in the template picker.
+- docs/eu-ai-act.md with the classification and the provider and deployer split.
+
+Changed
+- Updating a copied block to the latest template now shows the new version and warns that local edits will be replaced.
+- Changing a template refreshes the saved snapshot of every linked block, so restores and template deletion keep the latest version. The template editor says how many blocks and courses a change affects.
+- Deleting an activity keeps its AI log entries until the retention period ends.
+- The reviewer's approved text goes through the design system check too (their own images are kept).
+- Brand colours that are too light for text get a darker text shade automatically (WCAG AA), with a note in the design studio.
+- Plugin buttons and links follow the theme's brand colour.
+- Checklist items show a tick, not an empty box. Styled lists keep their list semantics for screen readers.
+- The LMS Labs API URL must use https; the credit balance is cached and read with a 5 second timeout; the saved API key can be removed.
+- Files of hidden, unused templates are only available to template managers.
+- Privacy API describes the course details and site identifier sent to LMS Labs and the published content in the log. The AI policy preference is removed on uninstall.
+- The Transparency safeguard is labelled as good practice, not a legal requirement.
+
 ## 1.1.0 (2026-11-24)
 
 - Template studio: choose Blank, Copy a starter or Draft with AI, then build with one-click design blocks, course detail chips and a live preview.

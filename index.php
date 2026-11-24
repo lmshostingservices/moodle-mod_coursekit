@@ -51,7 +51,7 @@ foreach ($modinfo->get_instances_of('coursekit') as $cm) {
     ];
 }
 if (!$rows) {
-    notice(get_string('notemplates', 'mod_coursekit'), new moodle_url('/course/view.php', ['id' => $course->id]));
+    notice(get_string('noblocks', 'mod_coursekit'), new moodle_url('/course/view.php', ['id' => $course->id]));
 }
 $table = new html_table();
 $table->head = [get_string('section'), get_string('name')];

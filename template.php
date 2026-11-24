@@ -135,7 +135,7 @@ if ($data = $form->get_data()) {
     );
     if (!empty($data->aiassisted)) {
         // Pasted AI content must follow the approved design system, and the saver takes responsibility for it.
-        [$data->content] = design_system::enforce($data->content);
+        [$data->content] = design_system::enforce($data->content, true);
         if (!$previous->aiassisted || $previous->content !== $data->content) {
             $data->aiapprovedby = $USER->id;
             $data->aiapprovedat = time();
@@ -145,7 +145,7 @@ if ($data = $form->get_data()) {
         $data->aiapprovedby = 0;
         $data->aiapprovedat = 0;
     }
-    $saved = template_manager::update($data);
+    $saved = template_manager::update($data, (bool) $id);
     $message = $id ? get_string('templatesaved', 'mod_coursekit', $saved->version)
         : get_string('templatecreated', 'mod_coursekit');
     redirect($returnurl, $message, null, \core\output\notification::NOTIFY_SUCCESS);
@@ -179,6 +179,17 @@ echo html_writer::div(
     ) : ''),
     'lx-hero'
 );
+if ($id) {
+    $usage = template_manager::linked_usage($id);
+    if ($usage['blocks']) {
+        echo html_writer::div(
+            html_writer::tag('i', '', ['class' => 'fa-solid fa-link', 'aria-hidden' => 'true']) .
+            html_writer::div(html_writer::tag('p', get_string('template_impact', 'mod_coursekit', $usage), ['class' => 'mb-0'])),
+            'mds-alert mds-alert--warning mb-3',
+            ['role' => 'note']
+        );
+    }
+}
 echo html_writer::start_div('lx-split lx-split--studio');
 echo html_writer::start_div('lx-card');
 $form->display();

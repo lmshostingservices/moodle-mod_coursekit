@@ -98,8 +98,9 @@ function coursekit_save_content(stdClass $data, ?stdClass $previous = null): voi
         );
         $instance->contentformat = $editor['format'] ?? FORMAT_HTML;
         if (!empty($data->aiassisted)) {
-            // EU AI Act transparency: AI text must use the approved design system and show the learner label.
-            $instance->content = \mod_coursekit\local\design_system::enforce($instance->content)[0];
+            // Transparency: AI text must use the approved design system and show the learner label. The person's own
+            // images, video and audio are kept.
+            $instance->content = \mod_coursekit\local\design_system::enforce($instance->content, true)[0];
             if (empty($instance->aiassisted) || empty($instance->aiapprovedby)) {
                 $instance->aiapprovedby = $USER->id;
                 $instance->aiapprovedat = time();
@@ -176,7 +177,15 @@ function coursekit_delete_instance($id): bool {
     if (!$DB->record_exists('coursekit', ['id' => $id])) {
         return false;
     }
-    $DB->delete_records('coursekit_ailog', ['target' => 'instance', 'targetid' => $id]);
+    // Keep the AI record for its retention period. The activity's context is about to go, so the entries move to
+    // the system context where the privacy API and the AI activity log can still reach them.
+    $DB->set_field_select(
+        'coursekit_ailog',
+        'contextid',
+        context_system::instance()->id,
+        'target = :target AND targetid = :targetid',
+        ['target' => 'instance', 'targetid' => $id]
+    );
     $DB->delete_records('coursekit', ['id' => $id]);
     return true;
 }
@@ -262,8 +271,19 @@ function coursekit_view(stdClass $instance, stdClass $course, $cm, context_modul
  * @return bool False if the file was not found.
  */
 function mod_coursekit_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []) {
+    global $DB;
     if ($filearea === template_manager::FILEAREA && $context->contextlevel == CONTEXT_SYSTEM) {
+        // Template files show inside linked blocks, so any signed-in user may see files of templates in use or
+        // offered to teachers. Files of hidden, unused templates are for template managers only.
         require_login(null, true);
+        $templateid = (int) reset($args);
+        $template = template_manager::get($templateid);
+        if (
+            !$template || (!$template->enabled && !has_capability('mod/coursekit:managetemplates', $context)
+                && !$DB->record_exists('coursekit', ['templateid' => $templateid, 'mode' => content::MODE_LINKED]))
+        ) {
+            return false;
+        }
     } else if ($filearea === content::FILEAREA && $context->contextlevel == CONTEXT_MODULE) {
         require_course_login($course, true, $cm);
         require_capability('mod/coursekit:view', $context);
@@ -310,7 +330,7 @@ function coursekit_extend_settings_navigation(settings_navigation $settings, nav
     if (has_capability('mod/coursekit:managetemplates', context_system::instance())) {
         $node->add(
             get_string('library', 'mod_coursekit'),
-            new moodle_url('/mod/coursekit/library.php'),
+            new moodle_url('/mod/coursekit/admin.php', ['tab' => 'templates']),
             navigation_node::TYPE_SETTING,
             null,
             'coursekitlibrary',

@@ -148,9 +148,11 @@ if ($logid) {
                 $filearea,
                 0
             );
+            // The reviewer may add their own images or media, but the result still follows the design system.
+            [$data->content, $removed] = design_system::enforce($data->content, true);
             $DB->update_record('coursekit', (object) (['id' => $instance->id, 'content' => $data->content,
                 'contentformat' => $data->contentformat, 'timemodified' => $now] + $aifields));
-            ai::close($log, ai::STATUS_APPROVED);
+            ai::close($log, ai::STATUS_APPROVED, 0, $data->content);
         } else {
             if ($target === 'newtemplate') {
                 $id = template_manager::create((object) ['name' => $data->name, 'category' => $data->category,
@@ -165,14 +167,19 @@ if ($logid) {
                 $filearea,
                 $id
             );
+            [$data->content, $removed] = design_system::enforce($data->content, true);
             template_manager::update((object) (['id' => $id, 'content' => $data->content,
                 'contentformat' => $data->contentformat] + $aifields));
-            ai::close($log, ai::STATUS_APPROVED, $id);
+            ai::close($log, ai::STATUS_APPROVED, $id, $data->content);
             if ($target === 'newtemplate') {
                 $returnurl = new moodle_url('/mod/coursekit/preview.php', ['id' => $id]);
             }
         }
-        redirect($returnurl, get_string('ai_approved', 'mod_coursekit'), null, \core\output\notification::NOTIFY_SUCCESS);
+        $message = get_string('ai_approved', 'mod_coursekit');
+        if ($removed) {
+            $message .= ' ' . get_string('ds_removedonapprove', 'mod_coursekit', $removed);
+        }
+        redirect($returnurl, $message, null, \core\output\notification::NOTIFY_SUCCESS);
     }
     $draftitemid = file_get_submitted_draft_itemid('content_editor');
     file_prepare_draft_area($draftitemid, null, 'mod_coursekit', $filearea, null, $editoroptions);
@@ -188,10 +195,14 @@ if ($logid) {
         get_string('ai_reviewnotice', 'mod_coursekit'),
         get_string('ai_review_help', 'mod_coursekit')
     );
-    $preview = format_text(content::apply_placeholders(
+    $preview = content::apply_placeholders(
         $log->response,
         $course ? content::placeholder_values($course) : content::sample_values()
-    ), FORMAT_HTML, ['context' => $context]);
+    );
+    if ($course) {
+        $preview = content::apply_outcomes($preview, $course);
+    }
+    $preview = content::format($preview, FORMAT_HTML, $context);
     $badges = html_writer::span(html_writer::tag('i', '', ['class' => 'fa-solid fa-palette', 'aria-hidden' => 'true']) .
         get_string('ds_checked', 'mod_coursekit', (int) $log->sanitised), 'mds-badge mds-badge--info');
     if ($log->credits) {
@@ -244,12 +255,23 @@ $printhead($targetname, get_string('ai_draftwith', 'mod_coursekit'));
 if ($error !== '') {
     echo $alert('warning', 'fa-triangle-exclamation', get_string('error'), s($error));
 }
-echo $alert(
-    '',
-    'fa-circle-info',
-    get_string('ai_notice_title', 'mod_coursekit'),
-    get_string('ai_notice_body', 'mod_coursekit')
-);
+$noticebody = get_string('ai_notice_body', 'mod_coursekit');
+if ($literacyurl = get_config('mod_coursekit', 'ailiteracyurl')) {
+    $noticebody .= ' ' . html_writer::link($literacyurl, get_string('ai_literacy_link', 'mod_coursekit'));
+}
+$left = ai::requests_left($USER->id);
+if ($left !== null) {
+    $noticebody .= ' ' . get_string('ai_requestsleft', 'mod_coursekit', $left);
+}
+echo $alert('', 'fa-circle-info', get_string('ai_notice_title', 'mod_coursekit'), $noticebody);
+if ($needpolicy) {
+    echo html_writer::div(
+        html_writer::tag('h3', get_string('ai_policy_title', 'mod_coursekit'), ['class' => 'h5']) .
+        html_writer::div(format_text(ai::policy_text(), FORMAT_HTML, ['context' => $context]), 'lx-policy'),
+        'lx-card mb-4',
+        ['id' => 'coursekit-aipolicy']
+    );
+}
 $names = array_map(fn($c) => get_string('ds_c_' . $c, 'mod_coursekit'), design_system::enabled_components());
 echo html_writer::div(
     html_writer::tag('i', '', ['class' => 'fa-solid fa-palette', 'aria-hidden' => 'true']) .

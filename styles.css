@@ -7,7 +7,7 @@
 .coursekit-ui,
 .coursekit-modform #region-main,
 .mod-coursekit {
-    --mds-color-blue-500: #0f6cbf;
+    --mds-color-blue-500: var(--bs-primary, var(--primary, #0f6cbf));
     --mds-color-blue-600: #0c589c;
     --mds-color-blue-700: #0a4b85;
     --mds-color-gray-600: #6a737b;
@@ -22,10 +22,10 @@
     --mds-text-default: #1d2125;
     --mds-text-subtle: #3f464d;
     --mds-text-muted: #6a737b;
-    --mds-bg-interactive-primary-default: #0f6cbf;
+    --mds-bg-interactive-primary-default: var(--bs-primary, var(--primary, #0f6cbf));
     --mds-bg-interactive-primary-hover: #0c589c;
     --mds-bg-interactive-primary-default-light: rgba(15, 108, 191, .08);
-    --mds-text-link-primary-default: #0f6cbf;
+    --mds-text-link-primary-default: var(--bs-link-color, var(--bs-primary, var(--primary, #0f6cbf)));
     --mds-bg-feedback-success-light: #ebf2eb;
     --mds-text-feedback-success: #1f4b1e;
     --mds-border-feedback-success: #aecaad;
@@ -69,6 +69,8 @@
     --mds-font-size-h5: 1.25rem;
     --ck-accent: #0f6cbf;
     --ck-accent-rgb: 15, 108, 191;
+    --ck-accent-text: #0f6cbf;
+    --ck-accent-text-dark: #6fa7d9;
     --ck-radius: 12px;
 }
 
@@ -159,7 +161,9 @@
     margin-top: 0;
 }
 .coursekit-ui .lx-card--interactive {
-    transition: box-shadow var(--lx-base) var(--lx-ease), transform var(--lx-base) var(--lx-ease),
+    transition:
+        box-shadow var(--lx-base) var(--lx-ease),
+        transform var(--lx-base) var(--lx-ease),
         border-color var(--lx-base) var(--lx-ease);
 }
 .coursekit-ui .lx-card--interactive:hover {
@@ -172,11 +176,13 @@
     gap: 16px;
     grid-template-columns: 1fr;
 }
+
 @media (min-width: 768px) {
     .coursekit-ui .lx-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
+
 @media (min-width: 1200px) {
     .coursekit-ui .lx-grid--4 {
         grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -191,6 +197,7 @@
     grid-template-columns: 1fr;
     align-items: start;
 }
+
 @media (min-width: 992px) {
     .coursekit-ui .lx-split {
         grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
@@ -297,8 +304,12 @@
 :is(.coursekit-ui, .coursekit-modform .mform) .btn {
     border-radius: 8px;
     font-weight: 500;
-    transition: background-color var(--lx-fast) var(--lx-ease), border-color var(--lx-fast) var(--lx-ease),
-        color var(--lx-fast) var(--lx-ease), box-shadow var(--lx-fast) var(--lx-ease), transform var(--lx-fast) var(--lx-ease);
+    transition:
+        background-color var(--lx-fast) var(--lx-ease),
+        border-color var(--lx-fast) var(--lx-ease),
+        color var(--lx-fast) var(--lx-ease),
+        box-shadow var(--lx-fast) var(--lx-ease),
+        transform var(--lx-fast) var(--lx-ease);
 }
 :is(.coursekit-ui, .coursekit-modform .mform) .btn:active:not(:disabled) {
     transform: translateY(.5px);
@@ -484,7 +495,7 @@
     -webkit-appearance: none;
     appearance: none;
     padding-right: 40px;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%236a737b' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    background-image: url([[pix:mod_coursekit|chevron]]);
     background-repeat: no-repeat;
     background-position: right 14px center;
     background-size: 16px 12px;
@@ -501,7 +512,7 @@
 }
 [data-bs-theme="dark"] :is(.coursekit-ui, .coursekit-modform .mform) select.form-select,
 [data-bs-theme="dark"] :is(.coursekit-ui, .coursekit-modform .mform) select.custom-select {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23c4c9ce' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    background-image: url([[pix:mod_coursekit|chevron-dark]]);
 }
 .coursekit-ui .mds-supporting {
     color: var(--mds-text-muted);
@@ -600,7 +611,9 @@
     background: var(--mds-bg-surface-default);
     box-shadow: var(--lx-shadow-xs);
     cursor: pointer;
-    transition: border-color var(--lx-fast) var(--lx-ease), box-shadow var(--lx-fast) var(--lx-ease),
+    transition:
+        border-color var(--lx-fast) var(--lx-ease),
+        box-shadow var(--lx-fast) var(--lx-ease),
         background-color var(--lx-fast) var(--lx-ease);
 }
 .coursekit-ui .mds-choicebox:hover {
@@ -855,7 +868,7 @@
     font-weight: 600;
     letter-spacing: .06em;
     text-transform: uppercase;
-    color: var(--ck-accent);
+    color: var(--ck-accent-text, var(--ck-accent));
     margin: 0 0 var(--mds-spacing-xs);
 }
 .mod-coursekit .ck-callout {
@@ -912,7 +925,7 @@
     margin-bottom: 0;
 }
 .mod-coursekit .ck-steps {
-    list-style: none;
+    list-style: "\200B";
     counter-reset: ckstep;
     padding: 0;
     margin: 0 0 var(--mds-spacing-md);
@@ -936,7 +949,7 @@
     justify-content: center;
     font-weight: 600;
     color: #fff;
-    background: var(--ck-accent);
+    background: var(--ck-accent-text, var(--ck-accent));
     box-shadow: 0 0 0 4px rgba(var(--ck-accent-rgb), .15);
 }
 .mod-coursekit .ck-steps > li:not(:last-child)::after {
@@ -949,7 +962,7 @@
     background: rgba(var(--ck-accent-rgb), .2);
 }
 .mod-coursekit .ck-checklist {
-    list-style: none;
+    list-style: "\200B";
     padding: 0;
     margin: 0 0 var(--mds-spacing-md);
 }
@@ -958,16 +971,27 @@
     padding: var(--mds-spacing-xs) 0 var(--mds-spacing-xs) var(--mds-spacing-xl);
     border-bottom: 1px solid var(--mds-border-subtle);
 }
+/* A tick mark, not an empty box, so learners do not expect to click it. */
 .mod-coursekit .ck-checklist li::before {
     content: "";
     position: absolute;
     left: 0;
-    top: var(--mds-spacing-sm);
-    width: 16px;
-    height: 16px;
-    border-radius: 5px;
-    border: 2px solid var(--ck-accent);
-    background: rgba(var(--ck-accent-rgb), .08);
+    top: calc(var(--mds-spacing-xs) + 2px);
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: rgba(var(--ck-accent-rgb), .12);
+}
+.mod-coursekit .ck-checklist li::after {
+    content: "";
+    position: absolute;
+    left: 7px;
+    top: calc(var(--mds-spacing-xs) + 6px);
+    width: 6px;
+    height: 10px;
+    border: solid var(--ck-accent-text, var(--ck-accent));
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
 }
 .mod-coursekit .ck-accordion {
     border: 1px solid var(--mds-border-default);
@@ -1014,7 +1038,7 @@
     line-height: 1.1;
     font-weight: 600;
     letter-spacing: -.02em;
-    color: var(--ck-accent);
+    color: var(--ck-accent-text, var(--ck-accent));
     font-variant-numeric: tabular-nums;
 }
 .mod-coursekit .ck-stat__label {
@@ -1070,12 +1094,243 @@
     letter-spacing: .01em;
     background: rgba(var(--ck-accent-rgb), .1);
     border: 1px solid rgba(var(--ck-accent-rgb), .25);
-    color: var(--ck-accent);
+    color: var(--ck-accent-text, var(--ck-accent));
 }
 [data-bs-theme="dark"] .mod-coursekit .ck-eyebrow,
 [data-bs-theme="dark"] .mod-coursekit .ck-stat__value,
-[data-bs-theme="dark"] .mod-coursekit .ck-pill {
-    color: var(--mds-text-link-primary-default);
+[data-bs-theme="dark"] .mod-coursekit .ck-pill,
+[data-bs-theme="dark"] .mod-coursekit .ck-timeline__when,
+[data-bs-theme="dark"] .mod-coursekit .ck-glossary dt,
+[data-bs-theme="dark"] .mod-coursekit .ck-contact__name {
+    color: var(--ck-accent-text-dark, var(--mds-text-link-primary-default));
+}
+[data-bs-theme="dark"] .mod-coursekit .ck-button {
+    background: var(--ck-accent-text-dark, var(--ck-accent));
+    border-color: var(--ck-accent-text-dark, var(--ck-accent));
+    color: #1d2125;
+}
+[data-bs-theme="dark"] .mod-coursekit .ck-button--secondary {
+    background: transparent;
+    color: var(--ck-accent-text-dark, var(--ck-accent));
+}
+
+/* 7b. Components added in 1.2. */
+.mod-coursekit .ck-callout--important {
+    border-color: var(--mds-border-feedback-danger);
+    background: var(--mds-bg-feedback-danger-light);
+    color: var(--mds-text-feedback-danger);
+}
+.mod-coursekit .ck-outcomes {
+    padding: var(--mds-spacing-lg);
+    border-radius: var(--ck-radius);
+    border: 1px solid var(--mds-border-default);
+    background: var(--mds-bg-surface-default);
+    box-shadow: var(--lx-shadow-sm);
+    margin-bottom: var(--mds-spacing-md);
+}
+.mod-coursekit .ck-outcomes__title {
+    font-weight: 600;
+    font-size: var(--mds-font-size-h5);
+    margin: 0 0 var(--mds-spacing-sm);
+}
+.mod-coursekit .ck-outcomes ul,
+.mod-coursekit .ck-outcomes ol {
+    margin: 0;
+    padding-inline-start: var(--mds-spacing-lg);
+}
+.mod-coursekit .ck-outcomes li {
+    padding: var(--mds-spacing-xxs) 0;
+}
+.mod-coursekit .ck-outcomes li::marker {
+    color: var(--ck-accent-text, var(--ck-accent));
+}
+.mod-coursekit .ck-outcomes__link {
+    margin: var(--mds-spacing-sm) 0 0;
+    font-size: var(--mds-font-size-small);
+}
+.mod-coursekit .ck-timeline {
+    list-style: "\200B";
+    padding: 0;
+    margin: 0 0 var(--mds-spacing-md) 8px;
+    border-inline-start: 2px solid rgba(var(--ck-accent-rgb), .25);
+}
+.mod-coursekit .ck-timeline > li {
+    position: relative;
+    padding: 0 0 var(--mds-spacing-md) var(--mds-spacing-lg);
+}
+.mod-coursekit .ck-timeline > li::before {
+    content: "";
+    position: absolute;
+    left: -7px;
+    top: 4px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--mds-bg-surface-default);
+    border: 2px solid var(--ck-accent-text, var(--ck-accent));
+}
+.mod-coursekit .ck-timeline > li p {
+    margin: 0;
+}
+.mod-coursekit .ck-timeline__when {
+    font-size: var(--mds-font-size-small);
+    font-weight: 600;
+    color: var(--ck-accent-text, var(--ck-accent));
+}
+.mod-coursekit .ck-glossary {
+    display: grid;
+    grid-template-columns: minmax(120px, max-content) 1fr;
+    gap: var(--mds-spacing-xs) var(--mds-spacing-lg);
+    padding: var(--mds-spacing-md) var(--mds-spacing-lg);
+    border-radius: var(--ck-radius);
+    background: var(--mds-bg-surface-subtle);
+    border: 1px solid var(--mds-border-subtle);
+    margin: 0 0 var(--mds-spacing-md);
+}
+.mod-coursekit .ck-glossary dt {
+    font-weight: 600;
+    color: var(--ck-accent-text, var(--ck-accent));
+}
+.mod-coursekit .ck-glossary dd {
+    margin: 0;
+}
+
+@media (max-width: 575.98px) {
+    .mod-coursekit .ck-glossary {
+        grid-template-columns: 1fr;
+    }
+    .mod-coursekit .ck-glossary dd {
+        margin-bottom: var(--mds-spacing-xs);
+    }
+}
+.mod-coursekit .ck-quote {
+    margin: 0 0 var(--mds-spacing-md);
+    padding: var(--mds-spacing-lg) var(--mds-spacing-lg) var(--mds-spacing-md);
+    border-radius: var(--ck-radius);
+    background: var(--mds-bg-surface-default);
+    border: 1px solid var(--mds-border-default);
+    box-shadow: var(--lx-shadow-xs);
+    font-size: var(--mds-font-size-lead);
+}
+.mod-coursekit .ck-quote > p:first-child::before {
+    content: open-quote;
+    color: var(--ck-accent-text, var(--ck-accent));
+    font-weight: 600;
+}
+.mod-coursekit .ck-quote > p:first-child::after {
+    content: close-quote;
+    color: var(--ck-accent-text, var(--ck-accent));
+    font-weight: 600;
+}
+.mod-coursekit .ck-quote__by {
+    margin: var(--mds-spacing-xs) 0 0;
+    font-size: var(--mds-font-size-small);
+    color: var(--mds-text-muted);
+}
+.mod-coursekit .ck-contact {
+    padding: var(--mds-spacing-md) var(--mds-spacing-lg);
+    border-radius: var(--ck-radius);
+    border: 1px solid var(--mds-border-default);
+    border-inline-start: 4px solid var(--ck-accent);
+    background: var(--mds-bg-surface-default);
+    margin-bottom: var(--mds-spacing-md);
+}
+.mod-coursekit .ck-contact p:last-child {
+    margin-bottom: 0;
+}
+.mod-coursekit .ck-contact__name {
+    font-weight: 600;
+    color: var(--ck-accent-text, var(--ck-accent));
+    margin-bottom: var(--mds-spacing-xxs);
+}
+.mod-coursekit .ck-resources {
+    list-style: "\200B";
+    padding: 0;
+    margin: 0 0 var(--mds-spacing-md);
+    border: 1px solid var(--mds-border-default);
+    border-radius: var(--ck-radius);
+    overflow: hidden;
+}
+.mod-coursekit .ck-resources li {
+    padding: var(--mds-spacing-sm) var(--mds-spacing-md);
+    border-bottom: 1px solid var(--mds-border-subtle);
+    background: var(--mds-bg-surface-default);
+}
+.mod-coursekit .ck-resources li:last-child {
+    border-bottom: 0;
+}
+.mod-coursekit .ck-resources a {
+    font-weight: 600;
+}
+/* Button link follows the MDS Button (primary and secondary). */
+.mod-coursekit .ck-button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: var(--mds-spacing-xs) var(--mds-spacing-md);
+    border-radius: var(--mds-border-radius-md);
+    border: 1px solid var(--ck-accent-text, var(--ck-accent));
+    background: var(--ck-accent-text, var(--ck-accent));
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+    margin: 0 var(--mds-spacing-xs) var(--mds-spacing-xs) 0;
+}
+.mod-coursekit .ck-button:hover,
+.mod-coursekit .ck-button:focus {
+    color: #fff;
+    text-decoration: none;
+    filter: brightness(.92);
+}
+.mod-coursekit .ck-button:focus-visible {
+    outline: 2px solid var(--mds-bg-interactive-primary-default);
+    outline-offset: 2px;
+}
+.mod-coursekit .ck-button--secondary,
+.mod-coursekit .ck-button--secondary:hover,
+.mod-coursekit .ck-button--secondary:focus {
+    background: transparent;
+    color: var(--ck-accent-text, var(--ck-accent));
+}
+.mod-coursekit .ck-figure {
+    margin: 0 0 var(--mds-spacing-md);
+}
+.mod-coursekit .ck-figure img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--ck-radius);
+    border: 1px solid var(--mds-border-subtle);
+}
+.mod-coursekit .ck-figure__caption {
+    margin: var(--mds-spacing-xs) 0 0;
+    font-size: var(--mds-font-size-small);
+    color: var(--mds-text-muted);
+}
+.mod-coursekit .ck-accordion summary::marker {
+    color: var(--ck-accent-text, var(--ck-accent));
+}
+
+/* Admin centre extras. */
+.coursekit-ui .lx-policy {
+    max-height: 320px;
+    overflow: auto;
+    padding: var(--mds-spacing-md);
+    border-radius: var(--mds-border-radius-md);
+    background: var(--mds-bg-surface-subtle);
+    border: 1px solid var(--mds-border-subtle);
+}
+.coursekit-ui .lx-meta {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 2px var(--mds-spacing-sm);
+    font-size: var(--mds-font-size-small);
+}
+.coursekit-ui .lx-meta dt {
+    font-weight: 600;
+}
+.coursekit-ui .lx-meta dd {
+    margin: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

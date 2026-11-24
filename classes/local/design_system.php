@@ -34,11 +34,16 @@ namespace mod_coursekit\local;
 class design_system {
     /** @var string[] Elements allowed in generated content. */
     public const ALLOWED_TAGS = ['h3', 'h4', 'h5', 'p', 'ul', 'ol', 'li', 'strong', 'em', 'a', 'br', 'table', 'thead',
-        'tbody', 'tr', 'th', 'td', 'div', 'span', 'details', 'summary', 'blockquote', 'hr'];
+        'tbody', 'tr', 'th', 'td', 'div', 'span', 'details', 'summary', 'blockquote', 'hr', 'dl', 'dt', 'dd', 'caption'];
+
+    /** @var string[] Media elements kept only for content written or edited by a person. */
+    public const MEDIA_TAGS = ['img', 'video', 'audio', 'source', 'track'];
 
     /** @var array Attributes allowed per element (besides class). */
     public const ALLOWED_ATTRS = ['a' => ['href', 'title'], 'th' => ['scope', 'colspan', 'rowspan'],
-        'td' => ['colspan', 'rowspan']];
+        'td' => ['colspan', 'rowspan'], 'details' => ['open'], 'img' => ['src', 'alt', 'width', 'height'],
+        'video' => ['src', 'controls', 'poster', 'width', 'height', 'title'], 'audio' => ['src', 'controls', 'title'],
+        'source' => ['src', 'type'], 'track' => ['src', 'kind', 'srclang', 'label', 'default']];
 
     /** @var string[] Radius choices in px. */
     public const RADII = ['4' => 4, '8' => 8, '12' => 12, '16' => 16];
@@ -49,15 +54,23 @@ class design_system {
      * @return array Keyed by component code: classes[], html (example).
      */
     public static function components(): array {
+        $sampleimage = (new \moodle_url('/mod/coursekit/pix/figure-sample.svg'))->out(false);
         return [
             'hero' => [
                 'classes' => ['ck-hero', 'ck-eyebrow'],
                 'html' => '<div class="ck-hero"><p class="ck-eyebrow">Welcome</p><h3>Welcome to {coursefullname}</h3>'
                     . '<p>One or two sentences that set the scene.</p></div>',
             ],
+            'outcomes' => [
+                'classes' => ['ck-outcomes', 'ck-outcomes--auto', 'ck-outcomes__title'],
+                'html' => '<div class="ck-outcomes ck-outcomes--auto"><p class="ck-outcomes__title">By the end of this '
+                    . 'course you will be able to</p><ul><li>Explain the main food safety hazards in a kitchen</li>'
+                    . '<li>Apply hygiene controls during food preparation</li><li>Record and report temperature checks</li>'
+                    . '</ul></div>',
+            ],
             'callout' => [
                 'classes' => ['ck-callout', 'ck-callout--info', 'ck-callout--success', 'ck-callout--warning',
-                    'ck-callout--tip', 'ck-callout__title'],
+                    'ck-callout--tip', 'ck-callout--important', 'ck-callout__title'],
                 'html' => '<div class="ck-callout ck-callout--info"><p class="ck-callout__title">Before you start</p>'
                     . '<p>Read the marking guide for each task.</p></div>',
             ],
@@ -73,6 +86,12 @@ class design_system {
                     . '<li><strong>Upload your work</strong> and select Submit.</li>'
                     . '<li><strong>Check the status</strong> shows Submitted for grading.</li></ol>',
             ],
+            'timeline' => [
+                'classes' => ['ck-timeline', 'ck-timeline__when'],
+                'html' => '<ol class="ck-timeline"><li><p class="ck-timeline__when">Week 1</p><p>Orientation and food '
+                    . 'safety basics</p></li><li><p class="ck-timeline__when">Week 4</p><p>Assessment 1 due</p></li>'
+                    . '<li><p class="ck-timeline__when">Week 8</p><p>Practical observation in the kitchen</p></li></ol>',
+            ],
             'checklist' => [
                 'classes' => ['ck-checklist'],
                 'html' => '<ul class="ck-checklist"><li>Update your profile</li><li>Read the course outline</li>'
@@ -82,6 +101,11 @@ class design_system {
                 'classes' => ['ck-accordion'],
                 'html' => '<details class="ck-accordion"><summary>Can I get an extension?</summary>'
                     . '<p>Yes. Contact {teachers} before the due date.</p></details>',
+            ],
+            'glossary' => [
+                'classes' => ['ck-glossary'],
+                'html' => '<dl class="ck-glossary"><dt>Hazard</dt><dd>Anything that could cause harm to a customer or '
+                    . 'worker.</dd><dt>Control</dt><dd>A step that removes a hazard or reduces it to a safe level.</dd></dl>',
             ],
             'stats' => [
                 'classes' => ['ck-stats', 'ck-stat', 'ck-stat__value', 'ck-stat__label'],
@@ -100,6 +124,32 @@ class design_system {
                 'classes' => ['ck-keypoint'],
                 'html' => '<blockquote class="ck-keypoint"><p>Safe food handling protects every customer, every '
                     . 'time.</p></blockquote>',
+            ],
+            'quote' => [
+                'classes' => ['ck-quote', 'ck-quote__by'],
+                'html' => '<blockquote class="ck-quote"><p>The practical weeks made everything click. I use these '
+                    . 'skills every shift.</p><p class="ck-quote__by">Past learner, 2026</p></blockquote>',
+            ],
+            'contact' => [
+                'classes' => ['ck-contact', 'ck-contact__name'],
+                'html' => '<div class="ck-contact"><p class="ck-contact__name">{teachers}</p><p>Your teaching team. '
+                    . 'Send us a message in Moodle and we will reply within two working days.</p></div>',
+            ],
+            'resources' => [
+                'classes' => ['ck-resources'],
+                'html' => '<ul class="ck-resources"><li><a href="#">Student handbook</a></li>'
+                    . '<li><a href="#">Assessment guide</a></li><li><a href="#">Support services</a></li></ul>',
+            ],
+            'button' => [
+                'classes' => ['ck-button', 'ck-button--secondary'],
+                'html' => '<p><a class="ck-button" href="#">Start week 1</a> <a class="ck-button ck-button--secondary" '
+                    . 'href="#">Read the outline</a></p>',
+            ],
+            'figure' => [
+                'classes' => ['ck-figure', 'ck-figure__caption'],
+                'ai' => false,
+                'html' => '<div class="ck-figure"><img src="' . $sampleimage . '" alt="A clean, organised commercial '
+                    . 'kitchen bench"><p class="ck-figure__caption">Keep benches clear and sanitised between tasks.</p></div>',
             ],
             'pill' => [
                 'classes' => ['ck-pill'],
@@ -120,6 +170,19 @@ class design_system {
             return $all;
         }
         return array_values(array_intersect($all, array_filter(explode(',', $config))));
+    }
+
+    /**
+     * Enabled components that AI drafts may use (images and other media are left to people).
+     *
+     * @return string[] Component codes.
+     */
+    public static function ai_components(): array {
+        $components = self::components();
+        return array_values(array_filter(
+            self::enabled_components(),
+            fn($code) => $components[$code]['ai'] ?? true
+        ));
     }
 
     /**
@@ -232,7 +295,7 @@ class design_system {
         }
         $lines[] = '';
         $lines[] = '## Approved components';
-        foreach (self::enabled_components() as $code) {
+        foreach (self::ai_components() as $code) {
             $lines[] = '';
             $lines[] = '### ' . get_string('ds_c_' . $code, 'mod_coursekit') . ': '
                 . get_string('ds_c_' . $code . '_desc', 'mod_coursekit');
@@ -257,8 +320,76 @@ class design_system {
     public static function style_tokens(): string {
         $settings = self::settings();
         [$r, $g, $b] = sscanf($settings['accent'], '#%02x%02x%02x');
-        return '--ck-accent:' . $settings['accent'] . ';--ck-accent-rgb:' . "$r,$g,$b" . ';--ck-radius:'
-            . self::RADII[$settings['radius']] . 'px';
+        return '--ck-accent:' . $settings['accent'] . ';--ck-accent-rgb:' . "$r,$g,$b"
+            . ';--ck-accent-text:' . self::readable_shade($settings['accent'], '#ffffff')
+            . ';--ck-accent-text-dark:' . self::readable_shade($settings['accent'], '#1d2125')
+            . ';--ck-radius:' . self::RADII[$settings['radius']] . 'px';
+    }
+
+    /**
+     * WCAG relative luminance of a colour.
+     *
+     * @param string $hex #rrggbb.
+     * @return float
+     */
+    public static function luminance(string $hex): float {
+        $channels = array_map(function ($value) {
+            $c = $value / 255;
+            return $c <= 0.03928 ? $c / 12.92 : (($c + 0.055) / 1.055) ** 2.4;
+        }, sscanf($hex, '#%02x%02x%02x'));
+        return 0.2126 * $channels[0] + 0.7152 * $channels[1] + 0.0722 * $channels[2];
+    }
+
+    /**
+     * WCAG contrast ratio between two colours.
+     *
+     * @param string $a #rrggbb.
+     * @param string $b #rrggbb.
+     * @return float From 1 to 21.
+     */
+    public static function contrast(string $a, string $b): float {
+        $la = self::luminance($a);
+        $lb = self::luminance($b);
+        return (max($la, $lb) + 0.05) / (min($la, $lb) + 0.05);
+    }
+
+    /**
+     * The accent itself when it reads well on the background, otherwise the nearest darker or lighter shade
+     * that reaches WCAG AA (4.5:1).
+     *
+     * @param string $accent #rrggbb.
+     * @param string $background #rrggbb.
+     * @return string #rrggbb.
+     */
+    public static function readable_shade(string $accent, string $background): string {
+        $accent = strtolower($accent);
+        if (self::contrast($accent, $background) >= 4.5) {
+            return $accent;
+        }
+        $towards = self::luminance($background) > 0.5 ? 0 : 255;
+        [$r, $g, $b] = sscanf($accent, '#%02x%02x%02x');
+        for ($step = 1; $step <= 20; $step++) {
+            $mix = fn($c) => (int) round($c + ($towards - $c) * $step / 20);
+            $shade = sprintf('#%02x%02x%02x', $mix($r), $mix($g), $mix($b));
+            if (self::contrast($shade, $background) >= 4.5) {
+                return $shade;
+            }
+        }
+        return $towards ? '#ffffff' : '#000000';
+    }
+
+    /**
+     * Contrast warnings for the design studio.
+     *
+     * @return array light (bool), dark (bool), ratio (string).
+     */
+    public static function accent_check(): array {
+        $accent = self::settings()['accent'];
+        return [
+            'lightok' => self::contrast($accent, '#ffffff') >= 4.5,
+            'darkok' => self::contrast($accent, '#1d2125') >= 4.5,
+            'ratio' => format_float(self::contrast($accent, '#ffffff'), 1),
+        ];
     }
 
     /**
@@ -285,7 +416,7 @@ class design_system {
         $lines = ['Format the content as HTML using ONLY these approved components. Use plain h3, h4, p, ul, ol, '
             . 'li, strong, em and a elements between components. Do not use any other class, any style attribute, '
             . 'any id, scripts, images or iframes.'];
-        foreach (self::enabled_components() as $code) {
+        foreach (self::ai_components() as $code) {
             $lines[] = '- ' . $code . ': ' . $components[$code]['html'];
         }
         return implode("\n", $lines);
@@ -295,9 +426,10 @@ class design_system {
      * Enforce the design system on HTML: drop disallowed elements, attributes and classes.
      *
      * @param string $html
+     * @param bool $allowmedia Keep images, video and audio (for content a person wrote or edited).
      * @return array [string html, int number of changes made].
      */
-    public static function enforce(string $html): array {
+    public static function enforce(string $html, bool $allowmedia = false): array {
         $changes = 0;
         if (trim($html) === '') {
             return ['', 0];
@@ -313,14 +445,14 @@ class design_system {
         libxml_use_internal_errors($previous);
         $root = $doc->getElementById('ckroot');
         if (!$root) {
-            return [clean_text($html, FORMAT_HTML), 1];
+            return [content::clean($html), 1];
         }
-        $changes += self::clean_node($root, $allowedclasses);
+        $changes += self::clean_node($root, $allowedclasses, $allowmedia);
         $out = '';
         foreach ($root->childNodes as $child) {
             $out .= $doc->saveHTML($child);
         }
-        return [clean_text(trim($out), FORMAT_HTML), $changes];
+        return [content::clean(trim($out)), $changes];
     }
 
     /**
@@ -328,9 +460,10 @@ class design_system {
      *
      * @param \DOMNode $node
      * @param array $allowedclasses Flipped list of class names.
+     * @param bool $allowmedia Keep images, video and audio.
      * @return int Number of changes.
      */
-    protected static function clean_node(\DOMNode $node, array $allowedclasses): int {
+    protected static function clean_node(\DOMNode $node, array $allowedclasses, bool $allowmedia = false): int {
         $changes = 0;
         $children = iterator_to_array($node->childNodes);
         foreach ($children as $child) {
@@ -342,12 +475,16 @@ class design_system {
                 continue;
             }
             $tag = strtolower($child->tagName);
-            if (in_array($tag, ['script', 'style', 'iframe', 'object', 'embed', 'form', 'input', 'img', 'svg'])) {
+            $ismedia = in_array($tag, self::MEDIA_TAGS);
+            if (
+                in_array($tag, ['script', 'style', 'iframe', 'object', 'embed', 'form', 'input', 'svg', 'math'])
+                    || ($ismedia && !$allowmedia)
+            ) {
                 $node->removeChild($child);
                 $changes++;
                 continue;
             }
-            $changes += self::clean_node($child, $allowedclasses);
+            $changes += self::clean_node($child, $allowedclasses, $allowmedia);
             if (in_array($tag, ['h1', 'h2'])) {
                 $replacement = $child->ownerDocument->createElement('h3');
                 while ($child->firstChild) {
@@ -357,7 +494,7 @@ class design_system {
                 $changes++;
                 continue;
             }
-            if (!in_array($tag, self::ALLOWED_TAGS)) {
+            if (!in_array($tag, self::ALLOWED_TAGS) && !$ismedia) {
                 while ($child->firstChild) {
                     $node->insertBefore($child->firstChild, $child);
                 }
@@ -385,8 +522,11 @@ class design_system {
                 } else if (!in_array($name, $allowedattrs)) {
                     $child->removeAttribute($attr->name);
                     $changes++;
-                } else if ($name === 'href' && !preg_match('~^(https?://|mailto:|#|/)~i', trim($attr->value))) {
-                    $child->removeAttribute('href');
+                } else if (
+                    in_array($name, ['href', 'src', 'poster'])
+                        && !preg_match('~^(https?://|mailto:|#|/(?!/)|@@PLUGINFILE@@/)~i', trim($attr->value))
+                ) {
+                    $child->removeAttribute($attr->name);
                     $changes++;
                 }
             }

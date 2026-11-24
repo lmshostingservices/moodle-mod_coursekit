@@ -55,6 +55,7 @@ class provider implements
             'userid' => 'privacy:metadata:coursekit_ailog:userid',
             'prompt' => 'privacy:metadata:coursekit_ailog:prompt',
             'response' => 'privacy:metadata:coursekit_ailog:response',
+            'finalcontent' => 'privacy:metadata:coursekit_ailog:finalcontent',
             'status' => 'privacy:metadata:coursekit_ailog:status',
             'reviewedby' => 'privacy:metadata:coursekit_ailog:reviewedby',
             'timecreated' => 'privacy:metadata:coursekit_ailog:timecreated',
@@ -70,6 +71,8 @@ class provider implements
         $collection->add_subsystem_link('core_ai', [], 'privacy:metadata:core_ai');
         $collection->add_external_location_link('lmslabs', [
             'prompt' => 'privacy:metadata:lmslabs:prompt',
+            'coursedetails' => 'privacy:metadata:lmslabs:coursedetails',
+            'siteid' => 'privacy:metadata:lmslabs:siteid',
         ], 'privacy:metadata:lmslabs');
         $collection->add_user_preference('mod_coursekit_aipolicy', 'privacy:metadata:preference:aipolicy');
         return $collection;
@@ -169,6 +172,7 @@ class provider implements
                     'reviewedbyyou' => transform::yesno($log->reviewedby == $userid),
                     'prompt' => $log->userid == $userid ? $log->prompt : '',
                     'response' => $log->userid == $userid ? $log->response : '',
+                    'finalcontent' => (string) $log->finalcontent,
                     'status' => $log->status,
                     'timecreated' => transform::datetime($log->timecreated),
                 ], array_values($logs));

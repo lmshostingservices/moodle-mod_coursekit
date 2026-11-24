@@ -20,7 +20,7 @@
     Design studio: brand tokens, component switches, live preview and approval.
 
     Example context (json):
-    {"accent": "#0f6cbf", "swatches": [{"hex": "#0f6cbf", "checked": true}], "radii": [{"value": "12", "px": 12, "label": "Rounded", "checked": true}], "components": [{"code": "callout", "name": "Callout", "description": "Notes", "enabled": true, "html": "<div class=\"ck-callout\">Hi</div>"}], "tokens": "--ck-accent:#0f6cbf", "status": {"approved": true, "approvedinfo": "Approved"} }
+    {"accent": "#0f6cbf", "swatches": [{"hex": "#0f6cbf", "checked": true}], "radii": [{"value": "12", "px": 12, "label": "Rounded", "checked": true}], "components": [{"code": "callout", "name": "Callout", "description": "Notes", "enabled": true, "html": "<div class=\"ck-callout\">Hi</div>"}], "tokens": "--ck-accent:#0f6cbf", "status": {"approved": true, "approvedinfo": "Approved"}, "contrastadjusted": false }
 }}
 <form method="post" action="{{actionurl}}" id="coursekit-designstudio">
     <input type="hidden" name="sesskey" value="{{sesskey}}">
@@ -63,6 +63,7 @@
                     <label class="lx-swatch" title="{{#str}} ds_custom, mod_coursekit {{/str}}"><input type="radio" name="accent" value="{{accent}}" {{#customaccent}}checked{{/customaccent}} data-coursekit-accent data-coursekit-custom><span style="background: conic-gradient(#ca3120, #f0ad4e, #357a32, #008196, #0f6cbf, #7c3aed, #ca3120)"></span><span class="visually-hidden sr-only">{{#str}} ds_custom, mod_coursekit {{/str}}</span></label>
                     <input type="color" class="lx-colorinput" value="{{accent}}" aria-label="{{#str}} ds_custom, mod_coursekit {{/str}}" data-coursekit-picker>
                 </div>
+                <p class="mds-supporting mt-2" data-coursekit-contrast {{^contrastadjusted}}hidden{{/contrastadjusted}}><i class="fa-solid fa-universal-access" aria-hidden="true"></i> {{#str}} ds_contrast_adjusted, mod_coursekit {{/str}}</p>
                 <hr class="lx-divider">
                 <p class="mds-label">{{#str}} ds_radius, mod_coursekit {{/str}}</p>
                 <div class="mds-choicebox-group mds-choicebox-group--row" role="radiogroup" aria-label="{{#str}} ds_radius, mod_coursekit {{/str}}">

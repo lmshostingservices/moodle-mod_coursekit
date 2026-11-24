@@ -20,9 +20,20 @@
     AI activity log table.
 
     Example context (json):
-    {"entries": [], "hasentries": false, "paging": ""}
+    {"entries": [], "hasentries": false, "paging": "", "statuses": [{"value": "", "label": "All", "selected": true}], "filteraction": "#", "downloadurl": "#"}
 }}
 <div class="lx-card">
+    <form method="get" action="{{filteraction}}" class="lx-filterbar d-flex flex-wrap align-items-end gap-2 mb-3">
+        <input type="hidden" name="tab" value="log">
+        <div class="mds-field mb-0">
+            <label for="ck-logstatus">{{#str}} status {{/str}}</label>
+            <select class="form-select custom-select" id="ck-logstatus" name="status">
+                {{#statuses}}<option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>{{/statuses}}
+            </select>
+        </div>
+        <button type="submit" class="mds-btn btn btn-secondary">{{#str}} filter {{/str}}</button>
+        <a class="mds-btn btn btn-ghost ms-auto" href="{{downloadurl}}"><i class="fa-solid fa-file-csv" aria-hidden="true"></i> {{#str}} downloadcsv, mod_coursekit {{/str}}</a>
+    </form>
     {{#hasentries}}
     <div class="table-responsive">
     <table class="lx-table">
@@ -49,10 +60,17 @@
                 <td>
                     <details>
                         <summary>{{#str}} show {{/str}}</summary>
+                        <dl class="lx-meta mt-2">
+                            {{#model}}<dt>{{#str}} model, mod_coursekit {{/str}}</dt><dd>{{model}}</dd>{{/model}}
+                            {{#reviewer}}<dt>{{#str}} reviewer, mod_coursekit {{/str}}</dt><dd>{{reviewer}} ({{reviewtime}})</dd>{{/reviewer}}
+                            {{#edited}}<dt>{{#str}} editedbyreviewer, mod_coursekit {{/str}}</dt><dd>{{edited}}</dd>{{/edited}}
+                        </dl>
                         <p class="lx-eyebrow mt-2">{{#str}} prompt, mod_coursekit {{/str}}</p>
                         <pre>{{prompt}}</pre>
                         <p class="lx-eyebrow">{{#str}} response, mod_coursekit {{/str}}</p>
                         <pre>{{response}}</pre>
+                        {{#final}}<p class="lx-eyebrow">{{#str}} finalcontent, mod_coursekit {{/str}}</p>
+                        <pre>{{final}}</pre>{{/final}}
                         {{#sanitised}}<span class="mds-badge mds-badge--info">{{#str}} sanitised, mod_coursekit, {{sanitised}} {{/str}}</span>{{/sanitised}}
                     </details>
                 </td>

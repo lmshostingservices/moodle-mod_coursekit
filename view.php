@@ -45,10 +45,45 @@ $canedit = has_capability('moodle/course:manageactivities', $context);
 if ($action === 'pull' && $canedit) {
     require_sesskey();
     $template = content::update_available($instance);
-    if ($template) {
-        content::copy_from_template($instance, $template, $context);
+    if (!$template) {
+        redirect($url);
     }
-    redirect($url, get_string('pulllatest_done', 'mod_coursekit'), null, \core\output\notification::NOTIFY_SUCCESS);
+    if (optional_param('confirm', 0, PARAM_BOOL)) {
+        content::copy_from_template($instance, $template, $context);
+        redirect($url, get_string('pulllatest_done', 'mod_coursekit'), null, \core\output\notification::NOTIFY_SUCCESS);
+    }
+    // Show the new version and warn that it replaces this course's own edits.
+    $PAGE->set_url($url);
+    $PAGE->set_title(format_string($instance->name));
+    $PAGE->set_heading(format_string($course->fullname));
+    $preview = (object) ['id' => $instance->id, 'mode' => content::MODE_LINKED, 'templateid' => $template->id,
+        'content' => '', 'contentformat' => FORMAT_HTML];
+    echo $OUTPUT->header();
+    echo html_writer::start_div('coursekit-ui');
+    echo html_writer::div(
+        html_writer::tag('i', '', ['class' => 'fa-solid fa-triangle-exclamation', 'aria-hidden' => 'true']) .
+        html_writer::div(
+            html_writer::tag('p', get_string('pullconfirm_title', 'mod_coursekit', (int) $template->version), [
+                'class' => 'mds-alert-title',
+            ]) .
+            html_writer::tag('p', get_string('pullconfirm_body', 'mod_coursekit'))
+        ),
+        'mds-alert mds-alert--warning',
+        ['role' => 'alert']
+    );
+    echo html_writer::div(
+        html_writer::link(
+            new moodle_url($url, ['action' => 'pull', 'confirm' => 1, 'sesskey' => sesskey()]),
+            get_string('pulllatest', 'mod_coursekit'),
+            ['class' => 'mds-btn btn btn-primary']
+        ) . html_writer::link($url, get_string('cancel'), ['class' => 'mds-btn btn btn-secondary']),
+        'lx-actions mb-3'
+    );
+    echo html_writer::tag('h3', get_string('pullconfirm_preview', 'mod_coursekit'), ['class' => 'h5']);
+    echo html_writer::div(content::render($preview, $context, $course), 'lx-card');
+    echo html_writer::end_div();
+    echo $OUTPUT->footer();
+    die();
 }
 
 coursekit_view($instance, $course, $cm, $context);

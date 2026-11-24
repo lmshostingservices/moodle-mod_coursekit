@@ -177,8 +177,257 @@ class content {
     public static function render(\stdClass $instance, \context $context, \stdClass $course): string {
         $resolved = self::resolve($instance, $context);
         $html = self::apply_placeholders($resolved->html, self::placeholder_values($course));
-        $html = format_text($html, $resolved->format, ['context' => $context, 'overflowdiv' => true]);
+        $html = self::apply_outcomes($html, $course);
+        $html = self::format($html, $resolved->format, $context, ['overflowdiv' => true]);
         return self::wrap($html, $resolved);
+    }
+
+    /**
+     * Run format_text() while keeping native accordions (details and summary) working on every supported Moodle
+     * version. Moodle's HTML cleaner only allows these elements from Moodle 5.3, so they are swapped for marked
+     * divs before cleaning and swapped back afterwards. Only the element names change; attributes are cleaned.
+     *
+     * @param string $html
+     * @param int $format
+     * @param \context $context
+     * @param array $options Extra format_text() options.
+     * @return string
+     */
+    public static function format(string $html, int $format, \context $context, array $options = []): string {
+        $html = self::protect_disclosures($html);
+        $html = format_text($html, $format, ['context' => $context] + $options);
+        return self::restore_disclosures($html);
+    }
+
+    /**
+     * Clean HTML with Moodle's cleaner, keeping accordions on every supported version.
+     *
+     * @param string $html
+     * @return string
+     */
+    public static function clean(string $html): string {
+        return self::restore_disclosures(clean_text(self::protect_disclosures($html), FORMAT_HTML));
+    }
+
+    /**
+     * Swap details and summary elements for divs carrying marker classes.
+     *
+     * @param string $html
+     * @return string
+     */
+    public static function protect_disclosures(string $html): string {
+        if (stripos($html, '<details') === false) {
+            return $html;
+        }
+        $doc = self::load_fragment($html);
+        if (!$doc) {
+            return $html;
+        }
+        $xpath = new \DOMXPath($doc);
+        foreach (iterator_to_array($xpath->query('//details | //summary')) as $element) {
+            $isdetails = strtolower($element->nodeName) === 'details';
+            $marker = $isdetails ? 'ck-x-details' : 'ck-x-summary';
+            if ($isdetails && $element->hasAttribute('open')) {
+                $marker .= ' ck-x-open';
+            }
+            $classes = trim($element->getAttribute('class') . ' ' . $marker);
+            self::rename($element, 'div', $classes);
+        }
+        return self::save_fragment($doc);
+    }
+
+    /**
+     * Turn marked divs back into details and summary elements after cleaning.
+     *
+     * @param string $html
+     * @return string
+     */
+    public static function restore_disclosures(string $html): string {
+        if (strpos($html, 'ck-x-') === false) {
+            return $html;
+        }
+        $doc = self::load_fragment($html);
+        if (!$doc) {
+            return $html;
+        }
+        $xpath = new \DOMXPath($doc);
+        $query = '//div[contains(concat(" ", normalize-space(@class), " "), " %s ")]';
+        foreach (['ck-x-summary' => 'summary', 'ck-x-details' => 'details'] as $marker => $tag) {
+            foreach (iterator_to_array($xpath->query(sprintf($query, $marker))) as $element) {
+                $classes = preg_split('/\s+/', trim($element->getAttribute('class')));
+                $open = in_array('ck-x-open', $classes);
+                $classes = array_diff($classes, ['ck-x-details', 'ck-x-summary', 'ck-x-open']);
+                $new = self::rename($element, $tag, implode(' ', $classes));
+                if ($open) {
+                    $new->setAttribute('open', 'open');
+                }
+            }
+        }
+        return self::save_fragment($doc);
+    }
+
+    /**
+     * Replace an element with a new one of another name, keeping its children and only the given classes.
+     *
+     * @param \DOMElement $element
+     * @param string $tag
+     * @param string $classes
+     * @return \DOMElement The new element.
+     */
+    protected static function rename(\DOMElement $element, string $tag, string $classes): \DOMElement {
+        $new = $element->ownerDocument->createElement($tag);
+        if ($classes !== '') {
+            $new->setAttribute('class', $classes);
+        }
+        while ($element->firstChild) {
+            $new->appendChild($element->firstChild);
+        }
+        $element->parentNode->replaceChild($new, $element);
+        return $new;
+    }
+
+    /**
+     * Parse an HTML fragment into a document with a known root.
+     *
+     * @param string $html
+     * @return \DOMDocument|null
+     */
+    public static function load_fragment(string $html): ?\DOMDocument {
+        $doc = new \DOMDocument('1.0', 'UTF-8');
+        $previous = libxml_use_internal_errors(true);
+        $doc->loadHTML(
+            '<?xml encoding="UTF-8"><div id="ckfragment">' . $html . '</div>',
+            LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD | LIBXML_NONET
+        );
+        libxml_clear_errors();
+        libxml_use_internal_errors($previous);
+        return $doc->getElementById('ckfragment') ? $doc : null;
+    }
+
+    /**
+     * Serialise a fragment loaded with load_fragment().
+     *
+     * @param \DOMDocument $doc
+     * @return string
+     */
+    public static function save_fragment(\DOMDocument $doc): string {
+        $out = '';
+        foreach ($doc->getElementById('ckfragment')->childNodes as $child) {
+            $out .= $doc->saveHTML($child);
+        }
+        return $out;
+    }
+
+    /**
+     * Is Moodle's learning outcomes feature switched on?
+     *
+     * @return bool
+     */
+    public static function outcomes_enabled(): bool {
+        global $CFG;
+        return !empty($CFG->enableoutcomes);
+    }
+
+    /**
+     * The course's learning outcomes from Moodle (site and course outcomes used in the course).
+     *
+     * @param \stdClass $course
+     * @return array Each with name (plain text), description (plain text) and activities (count, Moodle 5.3+).
+     */
+    public static function course_outcomes(\stdClass $course): array {
+        global $CFG;
+        if (!self::outcomes_enabled() || empty($course->id) || $course->id == SITEID) {
+            return [];
+        }
+        require_once($CFG->libdir . '/gradelib.php');
+        require_once($CFG->libdir . '/grade/grade_outcome.php');
+        $out = [];
+        foreach (\grade_outcome::fetch_all_available($course->id) ?: [] as $outcome) {
+            $activities = null;
+            if (method_exists('\grade_outcome', 'get_modules_mapped_to_course_outcomes')) {
+                $activities = count(\grade_outcome::get_modules_mapped_to_course_outcomes((int) $outcome->id, (int) $course->id));
+            }
+            $out[] = [
+                'name' => trim(html_entity_decode(strip_tags($outcome->get_name()), ENT_QUOTES | ENT_HTML5, 'UTF-8')),
+                'description' => trim(html_entity_decode(
+                    strip_tags((string) $outcome->description),
+                    ENT_QUOTES | ENT_HTML5,
+                    'UTF-8'
+                )),
+                'activities' => $activities,
+            ];
+        }
+        return $out;
+    }
+
+    /**
+     * URL of Moodle's learning outcomes page for a course (Moodle 5.3 and later), or null.
+     *
+     * @param \stdClass $course
+     * @return \moodle_url|null
+     */
+    public static function outcomes_page(\stdClass $course): ?\moodle_url {
+        global $CFG;
+        $public = is_dir($CFG->dirroot . '/public') ? $CFG->dirroot . '/public' : $CFG->dirroot;
+        if (
+            !self::outcomes_enabled() || empty($course->id)
+                || !(file_exists($CFG->dirroot . '/course/learningoutcomes.php')
+                    || file_exists($public . '/course/learningoutcomes.php'))
+        ) {
+            return null;
+        }
+        return new \moodle_url('/course/learningoutcomes.php', ['id' => $course->id]);
+    }
+
+    /**
+     * Fill "live" learning outcome components with the course's real outcomes from Moodle. When the course has
+     * none, or outcomes are switched off, the list the author wrote stays as it is.
+     *
+     * @param string $html
+     * @param \stdClass $course
+     * @return string
+     */
+    public static function apply_outcomes(string $html, \stdClass $course): string {
+        if (strpos($html, 'ck-outcomes--auto') === false) {
+            return $html;
+        }
+        $outcomes = self::course_outcomes($course);
+        if (!$outcomes) {
+            return $html;
+        }
+        $doc = self::load_fragment($html);
+        if (!$doc) {
+            return $html;
+        }
+        $xpath = new \DOMXPath($doc);
+        $query = '//*[contains(concat(" ", normalize-space(@class), " "), " ck-outcomes--auto ")]';
+        $page = self::outcomes_page($course);
+        foreach (iterator_to_array($xpath->query($query)) as $box) {
+            foreach (iterator_to_array($xpath->query('./ul | ./ol | ./p[@class="ck-outcomes__link"]', $box)) as $old) {
+                $box->removeChild($old);
+            }
+            $list = $doc->createElement('ul');
+            foreach ($outcomes as $outcome) {
+                $item = $doc->createElement('li');
+                $item->appendChild($doc->createElement('strong'))->appendChild($doc->createTextNode($outcome['name']));
+                if ($outcome['description'] !== '') {
+                    $item->appendChild($doc->createElement('br'));
+                    $item->appendChild($doc->createTextNode(shorten_text($outcome['description'], 200)));
+                }
+                $list->appendChild($item);
+            }
+            $box->appendChild($list);
+            if ($page) {
+                $link = $doc->createElement('p');
+                $link->setAttribute('class', 'ck-outcomes__link');
+                $anchor = $doc->createElement('a');
+                $anchor->setAttribute('href', $page->out(false));
+                $anchor->appendChild($doc->createTextNode(get_string('outcomes_link', 'mod_coursekit')));
+                $link->appendChild($anchor);
+                $box->appendChild($link);
+            }
+        }
+        return self::save_fragment($doc);
     }
 
     /**

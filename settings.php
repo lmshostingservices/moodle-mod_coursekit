@@ -73,12 +73,10 @@ if ($hassiteconfig || has_capability('mod/coursekit:managetemplates', context_sy
                 'core' => get_string('provider_core', 'mod_coursekit'),
             ]
         ));
-        $settings->add(new admin_setting_configtext(
+        $settings->add(new \mod_coursekit\admin\setting_httpsurl(
             'mod_coursekit/lmslabsapiurl',
             get_string('settings_lmslabsapiurl', 'mod_coursekit'),
-            '',
-            '',
-            PARAM_URL
+            get_string('settings_lmslabsapiurl_desc', 'mod_coursekit')
         ));
         $settings->add(new admin_setting_configpasswordunmask(
             'mod_coursekit/lmslabsapikey',
@@ -91,13 +89,24 @@ if ($hassiteconfig || has_capability('mod/coursekit:managetemplates', context_sy
             get_string('settings_retention', 'mod_coursekit'),
             get_string('settings_retention_desc', 'mod_coursekit'),
             365,
-            [
-                90 => get_string('numdays', '', 90),
-                180 => get_string('numdays', '', 180),
-                365 => get_string('numdays', '', 365),
-                730 => get_string('numdays', '', 730),
-                1825 => get_string('numdays', '', 1825),
-            ]
+            array_combine(
+                \mod_coursekit\local\ai::RETENTIONS,
+                array_map(fn($days) => get_string('numdays', '', $days), \mod_coursekit\local\ai::RETENTIONS)
+            )
+        ));
+        $settings->add(new admin_setting_configtext(
+            'mod_coursekit/aidailylimit',
+            get_string('settings_dailylimit', 'mod_coursekit'),
+            get_string('settings_dailylimit_desc', 'mod_coursekit'),
+            \mod_coursekit\local\ai::DEFAULT_DAILY_LIMIT,
+            PARAM_INT
+        ));
+        $settings->add(new admin_setting_configtext(
+            'mod_coursekit/ailiteracyurl',
+            get_string('settings_literacyurl', 'mod_coursekit'),
+            get_string('settings_literacyurl_desc', 'mod_coursekit'),
+            '',
+            PARAM_URL
         ));
     }
     $ADMIN->add('modcoursekitfolder', $settings);
