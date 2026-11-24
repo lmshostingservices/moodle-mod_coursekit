@@ -1,0 +1,103 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_coursekit/admin_ai
+
+    AI provider, LMS Labs credits and EU AI Act safeguards.
+
+    Example context (json):
+    {"enabled": false, "core": true, "lmslabs": false, "retentions": [{"days": 365, "label": "365 days", "selected": true}], "safeguards": [{"ok": true, "title": "Human approval", "body": "Text", "ref": "Art. 14"}]}
+}}
+<div class="lx-split">
+    <form method="post" action="{{actionurl}}" class="lx-card">
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        <input type="hidden" name="action" value="save">
+        <input type="hidden" name="enableai" value="0">
+        <label class="mds-switch">
+            <span><strong class="d-block">{{#str}} settings_enableai, mod_coursekit {{/str}}</strong><span class="lx-muted">{{#str}} settings_enableai_desc, mod_coursekit {{/str}}</span></span>
+            <input type="checkbox" role="switch" name="enableai" value="1" {{#enabled}}checked{{/enabled}}>
+            <span class="mds-switch-track" aria-hidden="true"></span>
+        </label>
+        <hr class="lx-divider">
+        <p class="mds-label">{{#str}} provider, mod_coursekit {{/str}}</p>
+        <div class="mds-choicebox-group" role="radiogroup" aria-label="{{#str}} provider, mod_coursekit {{/str}}">
+            <div>
+                <input class="mds-choicebox-input" type="radio" name="aiprovider" id="ck-provider-lmslabs" value="lmslabs" {{#lmslabs}}checked{{/lmslabs}}>
+                <label class="mds-choicebox" for="ck-provider-lmslabs">
+                    <span class="lx-icon lx-icon--sm"><i class="fa-solid fa-coins" aria-hidden="true"></i></span>
+                    <span><strong>{{#str}} provider_lmslabs, mod_coursekit {{/str}}</strong><small>{{#str}} provider_lmslabs_desc, mod_coursekit {{/str}}</small></span>
+                </label>
+            </div>
+            <div>
+                <input class="mds-choicebox-input" type="radio" name="aiprovider" id="ck-provider-core" value="core" {{#core}}checked{{/core}}>
+                <label class="mds-choicebox" for="ck-provider-core">
+                    <span class="lx-icon lx-icon--sm lx-icon--custom"><i class="fa-solid fa-server" aria-hidden="true"></i></span>
+                    <span><strong>{{#str}} provider_core, mod_coursekit {{/str}}</strong><small>{{#str}} provider_core_desc, mod_coursekit {{/str}} <a href="{{coreaiurl}}">{{#str}} provider_core_link, mod_coursekit {{/str}}</a></small></span>
+                </label>
+            </div>
+        </div>
+        <hr class="lx-divider">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <p class="mds-label mb-0">{{#str}} lmslabs_account, mod_coursekit {{/str}}</p>
+            {{#hasbalance}}<span class="mds-badge mds-badge--success"><i class="fa-solid fa-coins" aria-hidden="true"></i>{{#str}} lmslabs_balance, mod_coursekit, {{balance}} {{/str}}</span>{{/hasbalance}}
+        </div>
+        <div class="mds-field">
+            <label for="ck-apiurl">{{#str}} settings_lmslabsapiurl, mod_coursekit {{/str}}</label>
+            <input class="form-control" type="url" id="ck-apiurl" name="lmslabsapiurl" value="{{apiurl}}" placeholder="https://api.example.com">
+        </div>
+        <div class="mds-field">
+            <label for="ck-apikey">{{#str}} settings_lmslabsapikey, mod_coursekit {{/str}}</label>
+            <input class="form-control" type="password" id="ck-apikey" name="lmslabsapikey" value="" autocomplete="off" {{#haskey}}placeholder="{{#str}} keysaved, mod_coursekit {{/str}}"{{/haskey}}>
+            <p class="mds-supporting">{{#str}} settings_lmslabsapikey_desc, mod_coursekit {{/str}}</p>
+        </div>
+        <hr class="lx-divider">
+        <div class="mds-field">
+            <label for="ck-retention">{{#str}} settings_retention, mod_coursekit {{/str}}</label>
+            <select class="form-select custom-select" id="ck-retention" name="logretention">
+                {{#retentions}}<option value="{{days}}" {{#selected}}selected{{/selected}}>{{label}}</option>{{/retentions}}
+            </select>
+            <p class="mds-supporting">{{#str}} settings_retention_desc, mod_coursekit {{/str}}</p>
+        </div>
+        <div class="lx-actions lx-actions--end">
+            <button type="submit" class="mds-btn btn btn-primary">{{#str}} savechanges {{/str}}</button>
+        </div>
+    </form>
+    <div>
+        {{#reason}}
+        <div class="mds-alert mds-alert--warning" role="status"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><div><p class="mds-alert-title">{{#str}} ai_notready, mod_coursekit {{/str}}</p><p>{{reason}}</p></div></div>
+        {{/reason}}
+        <div class="lx-card">
+            <p class="lx-eyebrow">{{#str}} euaiact, mod_coursekit {{/str}}</p>
+            <h3 class="h5">{{#str}} safeguards, mod_coursekit {{/str}}</h3>
+            <p class="lx-muted">{{#str}} safeguards_intro, mod_coursekit {{/str}}</p>
+            <ul class="lx-checks">
+                {{#safeguards}}
+                <li>
+                    {{#ok}}<i class="fa-solid fa-circle-check" aria-hidden="true"></i>{{/ok}}
+                    {{^ok}}<i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>{{/ok}}
+                    <div>
+                        <strong class="d-block">{{title}}</strong>
+                        <span class="lx-muted">{{body}}</span>
+                        {{#ref}}<div class="mt-1"><span class="mds-badge mds-badge--secondary">{{ref}}</span></div>{{/ref}}
+                    </div>
+                </li>
+                {{/safeguards}}
+            </ul>
+            <p class="lx-muted mt-3 mb-0">{{#str}} safeguards_disclaimer, mod_coursekit {{/str}}</p>
+        </div>
+    </div>
+</div>

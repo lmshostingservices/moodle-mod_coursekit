@@ -1,0 +1,117 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_coursekit/admin_design
+
+    Design studio: brand tokens, component switches, live preview and approval.
+
+    Example context (json):
+    {"accent": "#0f6cbf", "swatches": [{"hex": "#0f6cbf", "checked": true}], "radii": [{"value": "12", "px": 12, "label": "Rounded", "checked": true}], "components": [{"code": "callout", "name": "Callout", "description": "Notes", "enabled": true, "html": "<div class=\"ck-callout\">Hi</div>"}], "tokens": "--ck-accent:#0f6cbf", "status": {"approved": true, "approvedinfo": "Approved"} }
+}}
+<form method="post" action="{{actionurl}}" id="coursekit-designstudio">
+    <input type="hidden" name="sesskey" value="{{sesskey}}">
+    <input type="hidden" name="action" value="save">
+    <div class="lx-split">
+        <div class="lx-sticky">
+            <div class="lx-card">
+                {{#status.approved}}
+                <div class="mds-alert mds-alert--success mb-0" role="status"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                    <div><p class="mds-alert-title">{{#str}} ds_status_approved, mod_coursekit {{/str}}</p><p>{{status.approvedinfo}}</p></div></div>
+                {{/status.approved}}
+                {{^status.approved}}
+                <div class="mds-alert mds-alert--warning" role="status"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                    <div><p class="mds-alert-title">{{#status.changed}}{{#str}} ds_status_changed, mod_coursekit {{/str}}{{/status.changed}}{{#status.never}}{{#str}} ds_status_never, mod_coursekit {{/str}}{{/status.never}}</p><p>{{#str}} ds_approve_help, mod_coursekit {{/str}}</p></div></div>
+                <button type="submit" class="btn btn-primary w-100" name="action" value="approve" data-coursekit-approve>
+                    <i class="fa-solid fa-stamp" aria-hidden="true"></i> {{#str}} ds_approve, mod_coursekit {{/str}}
+                </button>
+                {{/status.approved}}
+                <hr class="lx-divider">
+                <p class="mds-label mb-1"><i class="fa-solid fa-robot" aria-hidden="true"></i> {{#str}} aiprompt, mod_coursekit {{/str}}</p>
+                <p class="mds-supporting mt-0">{{#str}} aiprompt_desc, mod_coursekit {{/str}}</p>
+                <div class="lx-actions">
+                    <button type="button" class="btn btn-secondary btn-sm" data-coursekit-copyprompt>
+                        <i class="fa-solid fa-copy" aria-hidden="true"></i> {{#str}} aiprompt_copy, mod_coursekit {{/str}}
+                    </button>
+                    <a class="btn btn-secondary btn-sm" href="{{downloadurl}}">
+                        <i class="fa-solid fa-download" aria-hidden="true"></i> {{#str}} aiprompt_download, mod_coursekit {{/str}}
+                    </a>
+                </div>
+                <p class="lx-muted mt-2 mb-0" data-coursekit-copied hidden role="status">{{#str}} aiprompt_copied, mod_coursekit {{/str}}</p>
+                <textarea class="visually-hidden sr-only" aria-hidden="true" tabindex="-1" data-coursekit-prompttext>{{aiprompt}}</textarea>
+                <p class="lx-muted mt-2 mb-0" data-coursekit-dirty hidden>{{#str}} ds_unsaved, mod_coursekit {{/str}}</p>
+            </div>
+            <div class="lx-card">
+                <p class="mds-label">{{#str}} ds_accent, mod_coursekit {{/str}}</p>
+                <div class="lx-swatches" role="radiogroup" aria-label="{{#str}} ds_accent, mod_coursekit {{/str}}">
+                    {{#swatches}}
+                    <label class="lx-swatch" title="{{hex}}"><input type="radio" name="accent" value="{{hex}}" {{#checked}}checked{{/checked}} data-coursekit-accent><span style="background: {{hex}}"></span><span class="visually-hidden sr-only">{{hex}}</span></label>
+                    {{/swatches}}
+                    <label class="lx-swatch" title="{{#str}} ds_custom, mod_coursekit {{/str}}"><input type="radio" name="accent" value="{{accent}}" {{#customaccent}}checked{{/customaccent}} data-coursekit-accent data-coursekit-custom><span style="background: conic-gradient(#ca3120, #f0ad4e, #357a32, #008196, #0f6cbf, #7c3aed, #ca3120)"></span><span class="visually-hidden sr-only">{{#str}} ds_custom, mod_coursekit {{/str}}</span></label>
+                    <input type="color" class="lx-colorinput" value="{{accent}}" aria-label="{{#str}} ds_custom, mod_coursekit {{/str}}" data-coursekit-picker>
+                </div>
+                <hr class="lx-divider">
+                <p class="mds-label">{{#str}} ds_radius, mod_coursekit {{/str}}</p>
+                <div class="mds-choicebox-group mds-choicebox-group--row" role="radiogroup" aria-label="{{#str}} ds_radius, mod_coursekit {{/str}}">
+                    {{#radii}}
+                    <div>
+                        <input class="mds-choicebox-input" type="radio" name="radius" id="ck-radius-{{value}}" value="{{value}}" {{#checked}}checked{{/checked}} data-coursekit-radius="{{px}}">
+                        <label class="mds-choicebox flex-column align-items-center text-center" for="ck-radius-{{value}}">
+                            <span aria-hidden="true" style="display:block;width:36px;height:24px;border:2px solid currentColor;border-radius:{{px}}px;opacity:.6"></span>
+                            <strong>{{label}}</strong>
+                        </label>
+                    </div>
+                    {{/radii}}
+                </div>
+                <hr class="lx-divider">
+                <p class="mds-label">{{#str}} ds_components, mod_coursekit {{/str}}</p>
+                <p class="mds-supporting mt-0">{{#str}} ds_components_help, mod_coursekit {{/str}}</p>
+                <ul class="lx-togglelist">
+                    {{#components}}
+                    <li>
+                        <label class="mds-switch">
+                            <span><strong class="d-block">{{name}}</strong><span class="lx-muted">{{description}}</span></span>
+                            <input type="checkbox" role="switch" name="components[]" value="{{code}}" {{#enabled}}checked{{/enabled}} data-coursekit-component="{{code}}">
+                            <span class="mds-switch-track" aria-hidden="true"></span>
+                        </label>
+                    </li>
+                    {{/components}}
+                </ul>
+                <div class="lx-actions lx-actions--end mt-3">
+                    <button type="submit" class="btn btn-primary" name="action" value="save">{{#str}} savechanges {{/str}}</button>
+                </div>
+            </div>
+        </div>
+        <div>
+            <div class="lx-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3 class="h5 mb-0">{{#str}} ds_preview, mod_coursekit {{/str}}</h3>
+                    <span class="mds-badge mds-badge--secondary"><i class="fa-solid fa-eye" aria-hidden="true"></i>{{#str}} ds_preview_live, mod_coursekit {{/str}}</span>
+                </div>
+                <div class="lx-canvas">
+                    <div class="mod-coursekit" style="{{tokens}}" data-coursekit-canvas>
+                        {{#components}}
+                        <section class="lx-canvas-item" data-coursekit-item="{{code}}" {{^enabled}}hidden{{/enabled}}>
+                            <p class="lx-eyebrow" style="color: var(--mds-text-muted)">{{name}}</p>
+                            {{{html}}}
+                        </section>
+                        {{/components}}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>

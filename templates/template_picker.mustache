@@ -1,0 +1,91 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_coursekit/template_picker
+
+    Visual template picker for the activity settings form, with a live preview using this course's details.
+
+    Example context (json):
+    {"tokens": "--ck-accent:#0f6cbf", "groups": [{"name": "Course outline", "cards": [{"id": 1, "name": "Course outline", "description": "Outline", "category": "outline", "icon": "fa-list-check", "version": "Version 2", "selected": true, "preview": "<p>Hi</p>"}]}], "blankselected": false}
+}}
+<div class="coursekit-ui" data-coursekit-templatepicker>
+    <p class="mds-label mb-1">{{#str}} picker_title, mod_coursekit {{/str}}</p>
+    <p class="mds-supporting mt-0">{{#str}} picker_desc, mod_coursekit {{/str}}</p>
+    <div class="lx-split lx-split--studio">
+        <div>
+            <div class="lx-picker" role="radiogroup" aria-label="{{#str}} picker_title, mod_coursekit {{/str}}">
+                <div>
+                    <input class="mds-choicebox-input" type="radio" name="coursekit_pick" id="ck-pick-0" value="0" {{#blankselected}}checked{{/blankselected}}>
+                    <label class="mds-choicebox" for="ck-pick-0">
+                        <span class="lx-icon lx-icon--sm lx-icon--custom"><i class="fa-solid fa-file-circle-plus" aria-hidden="true"></i></span>
+                        <span><strong>{{#str}} blankcontent, mod_coursekit {{/str}}</strong><small>{{#str}} picker_blank_desc, mod_coursekit {{/str}}</small></span>
+                    </label>
+                </div>
+            </div>
+            {{#groups}}
+            <p class="lx-eyebrow lx-pickergroup">{{name}}</p>
+            <div class="lx-picker" role="radiogroup" aria-label="{{name}}">
+                {{#cards}}
+                <div>
+                    <input class="mds-choicebox-input" type="radio" name="coursekit_pick" id="ck-pick-{{id}}" value="{{id}}" {{#selected}}checked{{/selected}}>
+                    <label class="mds-choicebox" for="ck-pick-{{id}}">
+                        <span class="lx-icon lx-icon--sm lx-icon--{{category}}"><i class="fa-solid {{icon}}" aria-hidden="true"></i></span>
+                        <span>
+                            <strong>{{name}}</strong>
+                            <small class="d-block">{{description}}</small>
+                            <span class="mds-badge mds-badge--primary mt-1">{{version}}</span>
+                        </span>
+                    </label>
+                    <template data-coursekit-previewfor="{{id}}">{{{preview}}}</template>
+                </div>
+                {{/cards}}
+            </div>
+            {{/groups}}
+        </div>
+        <aside class="lx-sticky">
+            <div class="lx-card">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <p class="mds-label mb-0">{{#str}} picker_preview, mod_coursekit {{/str}}</p>
+                    <span class="mds-badge mds-badge--secondary"><i class="fa-solid fa-eye" aria-hidden="true"></i>{{#str}} ds_preview_live, mod_coursekit {{/str}}</span>
+                </div>
+                <div class="lx-canvas lx-canvas--compact">
+                    <p class="lx-muted mb-0" data-coursekit-pickerempty>{{#str}} picker_preview_empty, mod_coursekit {{/str}}</p>
+                    <div class="mod-coursekit" style="{{tokens}}" data-coursekit-pickerpreview></div>
+                </div>
+            </div>
+        </aside>
+    </div>
+    <div data-coursekit-modecards>
+        <p class="mds-label mb-1 mt-3">{{#str}} picker_mode, mod_coursekit {{/str}}</p>
+        <div class="mds-choicebox-group mds-choicebox-group--row" role="radiogroup" aria-label="{{#str}} picker_mode, mod_coursekit {{/str}}">
+            <div>
+                <input class="mds-choicebox-input" type="radio" name="coursekit_mode" id="ck-mode-0" value="0">
+                <label class="mds-choicebox" for="ck-mode-0">
+                    <span class="lx-icon lx-icon--sm lx-icon--gettingstarted"><i class="fa-solid fa-link" aria-hidden="true"></i></span>
+                    <span><strong>{{#str}} mode_linked_short, mod_coursekit {{/str}}</strong><small>{{#str}} mode_linked_desc, mod_coursekit {{/str}}</small></span>
+                </label>
+            </div>
+            <div>
+                <input class="mds-choicebox-input" type="radio" name="coursekit_mode" id="ck-mode-1" value="1">
+                <label class="mds-choicebox" for="ck-mode-1">
+                    <span class="lx-icon lx-icon--sm lx-icon--intro"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></span>
+                    <span><strong>{{#str}} mode_copy_short, mod_coursekit {{/str}}</strong><small>{{#str}} mode_copy_desc, mod_coursekit {{/str}}</small></span>
+                </label>
+            </div>
+        </div>
+    </div>
+</div>

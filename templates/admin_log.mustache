@@ -1,0 +1,69 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_coursekit/admin_log
+
+    AI activity log table.
+
+    Example context (json):
+    {"entries": [], "hasentries": false, "paging": ""}
+}}
+<div class="lx-card">
+    {{#hasentries}}
+    <div class="table-responsive">
+    <table class="lx-table">
+        <thead>
+            <tr>
+                <th scope="col">{{#str}} date {{/str}}</th>
+                <th scope="col">{{#str}} user {{/str}}</th>
+                <th scope="col">{{#str}} ailog_target, mod_coursekit {{/str}}</th>
+                <th scope="col">{{#str}} provider, mod_coursekit {{/str}}</th>
+                <th scope="col">{{#str}} credits, mod_coursekit {{/str}}</th>
+                <th scope="col">{{#str}} status {{/str}}</th>
+                <th scope="col">{{#str}} details, mod_coursekit {{/str}}</th>
+            </tr>
+        </thead>
+        <tbody>
+        {{#entries}}
+            <tr>
+                <td class="text-nowrap">{{time}}</td>
+                <td>{{user}}</td>
+                <td>{{target}}</td>
+                <td>{{provider}}</td>
+                <td>{{credits}}</td>
+                <td><span class="mds-badge mds-badge--{{tone}}">{{status}}</span></td>
+                <td>
+                    <details>
+                        <summary>{{#str}} show {{/str}}</summary>
+                        <p class="lx-eyebrow mt-2">{{#str}} prompt, mod_coursekit {{/str}}</p>
+                        <pre>{{prompt}}</pre>
+                        <p class="lx-eyebrow">{{#str}} response, mod_coursekit {{/str}}</p>
+                        <pre>{{response}}</pre>
+                        {{#sanitised}}<span class="mds-badge mds-badge--info">{{#str}} sanitised, mod_coursekit, {{sanitised}} {{/str}}</span>{{/sanitised}}
+                    </details>
+                </td>
+            </tr>
+        {{/entries}}
+        </tbody>
+    </table>
+    </div>
+    {{{paging}}}
+    {{/hasentries}}
+    {{^hasentries}}
+    <div class="lx-empty"><span class="lx-icon"><i class="fa-solid fa-clipboard-list" aria-hidden="true"></i></span><p class="mb-0">{{#str}} ailog_empty, mod_coursekit {{/str}}</p></div>
+    {{/hasentries}}
+</div>

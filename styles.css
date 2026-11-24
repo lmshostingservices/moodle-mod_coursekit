@@ -1,0 +1,1178 @@
+/* Course Kit (mod_coursekit) - LMS Labs.
+ * Moodle Design System tokens with the LMS Labs premium finish, scoped to this plugin.
+ * .mod-coursekit   wraps published content blocks (approved ck-* components).
+ * .coursekit-ui    wraps the plugin's own screens (admin, library, AI review). */
+
+/* 1. Tokens (MDS names, premium values). Moodle core does not load MDS tokens yet, so define them here. */
+.coursekit-ui,
+.coursekit-modform #region-main,
+.mod-coursekit {
+    --mds-color-blue-500: #0f6cbf;
+    --mds-color-blue-600: #0c589c;
+    --mds-color-blue-700: #0a4b85;
+    --mds-color-gray-600: #6a737b;
+    --mds-color-gray-900: #1d2125;
+    --mds-bg-surface-default: #fff;
+    --mds-bg-surface-subtle: #f7f8fa;
+    --mds-bg-surface-strong: #eef0f3;
+    --mds-border-subtle: #eceef1;
+    --mds-border-default: #e1e4e8;
+    --mds-border-interactive-secondary-default: #d5d9de;
+    --mds-border-interactive-secondary-hover: #b9bfc6;
+    --mds-text-default: #1d2125;
+    --mds-text-subtle: #3f464d;
+    --mds-text-muted: #6a737b;
+    --mds-bg-interactive-primary-default: #0f6cbf;
+    --mds-bg-interactive-primary-hover: #0c589c;
+    --mds-bg-interactive-primary-default-light: rgba(15, 108, 191, .08);
+    --mds-text-link-primary-default: #0f6cbf;
+    --mds-bg-feedback-success-light: #ebf2eb;
+    --mds-text-feedback-success: #1f4b1e;
+    --mds-border-feedback-success: #aecaad;
+    --mds-bg-feedback-warning-light: #fef7ed;
+    --mds-text-feedback-warning: #6a4310;
+    --mds-border-feedback-warning: #f6ce95;
+    --mds-bg-feedback-danger-light: #faeae9;
+    --mds-text-feedback-danger: #791d13;
+    --mds-border-feedback-danger: #eaada6;
+    --mds-bg-feedback-info-light: #e6f2f5;
+    --mds-text-feedback-info: #004d5a;
+    --mds-border-feedback-info: #99cdd5;
+    --mds-bg-feedback-primary-light: #e7f0f9;
+    --mds-text-feedback-primary: #09416f;
+    --mds-border-feedback-primary: #9fc4e5;
+    --lx-page: #f7f8fa;
+    --lx-ring: 0 0 0 3px rgba(15, 108, 191, .22);
+    --lx-shadow-xs: 0 1px 2px rgba(16, 24, 40, .06);
+    --lx-shadow-sm: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .08);
+    --lx-shadow-md: 0 4px 8px -2px rgba(16, 24, 40, .08), 0 2px 4px -2px rgba(16, 24, 40, .05);
+    --lx-shadow-lg: 0 12px 24px -6px rgba(16, 24, 40, .14), 0 4px 8px -4px rgba(16, 24, 40, .06);
+    --lx-highlight: inset 0 1px 0 rgba(255, 255, 255, .14);
+    --lx-ease: cubic-bezier(.2, 0, 0, 1);
+    --lx-fast: 150ms;
+    --lx-base: 200ms;
+    --mds-font-family-base: "Noto Sans", -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mds-spacing-xxs: 4px;
+    --mds-spacing-xs: 8px;
+    --mds-spacing-sm: 12px;
+    --mds-spacing-md: 16px;
+    --mds-spacing-lg: 20px;
+    --mds-spacing-xl: 32px;
+    --mds-spacing-xxl: 48px;
+    --mds-border-radius-sm: 6px;
+    --mds-border-radius-md: 8px;
+    --mds-border-radius-lg: 12px;
+    --mds-border-radius-pill: 999px;
+    --mds-font-size-small: .875rem;
+    --mds-font-size-lead: 1.25rem;
+    --mds-font-size-h4: 1.5rem;
+    --mds-font-size-h5: 1.25rem;
+    --ck-accent: #0f6cbf;
+    --ck-accent-rgb: 15, 108, 191;
+    --ck-radius: 12px;
+}
+
+/* 2. Dark mode: Moodle 5 Boost / Bootstrap colour mode. */
+[data-bs-theme="dark"] .coursekit-ui,
+[data-bs-theme="dark"].coursekit-modform #region-main,
+[data-bs-theme="dark"] .mod-coursekit {
+    --lx-page: #0e1115;
+    --mds-bg-surface-default: #161a1f;
+    --mds-bg-surface-subtle: #1c2127;
+    --mds-bg-surface-strong: #252b32;
+    --mds-border-subtle: #22282e;
+    --mds-border-default: #2c333a;
+    --mds-border-interactive-secondary-default: #3a424a;
+    --mds-border-interactive-secondary-hover: #4b545d;
+    --mds-text-default: #e8eaed;
+    --mds-text-subtle: #c4c9cf;
+    --mds-text-muted: #8f959e;
+    --mds-bg-interactive-primary-default: #3f89cc;
+    --mds-bg-interactive-primary-hover: #5b9bd5;
+    --mds-bg-interactive-primary-default-light: rgba(63, 137, 204, .16);
+    --mds-text-link-primary-default: #6fa7d9;
+    --mds-bg-feedback-success-light: rgba(93, 149, 91, .14);
+    --mds-text-feedback-success: #aecaad;
+    --mds-border-feedback-success: rgba(93, 149, 91, .4);
+    --mds-bg-feedback-warning-light: rgba(240, 173, 78, .12);
+    --mds-text-feedback-warning: #f6ce95;
+    --mds-border-feedback-warning: rgba(240, 173, 78, .38);
+    --mds-bg-feedback-danger-light: rgba(202, 49, 32, .14);
+    --mds-text-feedback-danger: #eaada6;
+    --mds-border-feedback-danger: rgba(223, 131, 121, .4);
+    --mds-bg-feedback-info-light: rgba(51, 154, 171, .14);
+    --mds-text-feedback-info: #99cdd5;
+    --mds-border-feedback-info: rgba(102, 179, 192, .4);
+    --mds-bg-feedback-primary-light: rgba(63, 137, 204, .12);
+    --mds-text-feedback-primary: #9fc4e5;
+    --mds-border-feedback-primary: rgba(63, 137, 204, .35);
+    --lx-ring: 0 0 0 3px rgba(111, 167, 217, .3);
+    --lx-shadow-xs: 0 1px 2px rgba(0, 0, 0, .4);
+    --lx-shadow-sm: 0 1px 2px rgba(0, 0, 0, .4), 0 0 0 1px rgba(255, 255, 255, .03);
+    --lx-shadow-md: 0 8px 16px -4px rgba(0, 0, 0, .5), 0 0 0 1px rgba(255, 255, 255, .04);
+    --lx-highlight: inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+
+/* 3. Plugin screens: page shell (LMS Labs patterns). */
+.coursekit-ui {
+    color: var(--mds-text-default);
+    -webkit-font-smoothing: antialiased;
+}
+.coursekit-ui h2,
+.coursekit-ui h3,
+.coursekit-ui h4 {
+    font-weight: 600;
+    letter-spacing: -.01em;
+}
+.coursekit-ui .lx-hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+.coursekit-ui .lx-hero p {
+    color: var(--mds-text-muted);
+    max-width: 60ch;
+    margin: 4px 0 0;
+}
+.coursekit-ui .lx-eyebrow {
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--mds-text-muted);
+    margin: 0 0 4px;
+}
+.coursekit-ui .lx-card {
+    background: var(--mds-bg-surface-default);
+    border: 1px solid var(--mds-border-default);
+    border-radius: 12px;
+    box-shadow: var(--lx-shadow-sm);
+    padding: 20px;
+}
+.coursekit-ui .lx-card + .lx-card {
+    margin-top: 16px;
+}
+.coursekit-ui .lx-grid > .lx-card + .lx-card {
+    margin-top: 0;
+}
+.coursekit-ui .lx-card--interactive {
+    transition: box-shadow var(--lx-base) var(--lx-ease), transform var(--lx-base) var(--lx-ease),
+        border-color var(--lx-base) var(--lx-ease);
+}
+.coursekit-ui .lx-card--interactive:hover {
+    box-shadow: var(--lx-shadow-md);
+    transform: translateY(-1px);
+    border-color: var(--mds-border-interactive-secondary-default);
+}
+.coursekit-ui .lx-grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: 1fr;
+}
+@media (min-width: 768px) {
+    .coursekit-ui .lx-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (min-width: 1200px) {
+    .coursekit-ui .lx-grid--4 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .coursekit-ui .lx-grid--3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+.coursekit-ui .lx-split {
+    display: grid;
+    gap: 24px;
+    grid-template-columns: 1fr;
+    align-items: start;
+}
+@media (min-width: 992px) {
+    .coursekit-ui .lx-split {
+        grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+    }
+    .coursekit-ui .lx-split > .lx-sticky {
+        position: sticky;
+        top: 72px;
+    }
+}
+.coursekit-ui .lx-section {
+    margin-top: 32px;
+}
+.coursekit-ui .lx-stat {
+    font-size: 2rem;
+    font-weight: 600;
+    letter-spacing: -.02em;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    margin: 4px 0;
+}
+.coursekit-ui .lx-stat-tile {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+}
+.coursekit-ui .lx-muted {
+    color: var(--mds-text-muted);
+    font-size: .875rem;
+}
+.coursekit-ui .lx-divider {
+    height: 1px;
+    background: var(--mds-border-subtle);
+    border: 0;
+    margin: 20px 0;
+}
+.coursekit-ui .lx-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+.coursekit-ui .lx-actions--end {
+    justify-content: flex-end;
+}
+
+/* 4. Activity icon tile (MDS ActivityIcon look). */
+.coursekit-ui .lx-icon {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    font-size: 20px;
+    background: var(--mds-bg-feedback-primary-light);
+    color: var(--mds-text-feedback-primary);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .04);
+}
+.coursekit-ui .lx-icon--sm {
+    width: 32px;
+    height: 32px;
+    font-size: 15px;
+    border-radius: 8px;
+}
+.coursekit-ui .lx-icon--outline {
+    background: #fbe9f3;
+    color: #9c1c62;
+}
+.coursekit-ui .lx-icon--intro {
+    background: #fdf0e6;
+    color: #8a4207;
+}
+.coursekit-ui .lx-icon--gettingstarted {
+    background: #e6f4f1;
+    color: #0e5c50;
+}
+.coursekit-ui .lx-icon--assessment {
+    background: #f5e7e6;
+    color: #8f2318;
+}
+.coursekit-ui .lx-icon--weekly {
+    background: #ecebf9;
+    color: #3d3791;
+}
+.coursekit-ui .lx-icon--custom {
+    background: var(--mds-bg-surface-strong);
+    color: var(--mds-text-subtle);
+}
+.coursekit-ui .lx-icon--success {
+    background: var(--mds-bg-feedback-success-light);
+    color: var(--mds-text-feedback-success);
+}
+.coursekit-ui .lx-icon--warning {
+    background: var(--mds-bg-feedback-warning-light);
+    color: var(--mds-text-feedback-warning);
+}
+[data-bs-theme="dark"] .coursekit-ui .lx-icon:not(.lx-icon--success):not(.lx-icon--warning) {
+    background: var(--mds-bg-surface-strong);
+    color: var(--mds-text-subtle);
+}
+
+/* 5. MDS components with the premium finish (Bootstrap markup Moodle ships). */
+:is(.coursekit-ui, .coursekit-modform .mform) .btn {
+    border-radius: 8px;
+    font-weight: 500;
+    transition: background-color var(--lx-fast) var(--lx-ease), border-color var(--lx-fast) var(--lx-ease),
+        color var(--lx-fast) var(--lx-ease), box-shadow var(--lx-fast) var(--lx-ease), transform var(--lx-fast) var(--lx-ease);
+}
+:is(.coursekit-ui, .coursekit-modform .mform) .btn:active:not(:disabled) {
+    transform: translateY(.5px);
+}
+:is(.coursekit-ui, .coursekit-modform .mform) .btn.btn-sm {
+    border-radius: 6px;
+}
+:is(.coursekit-ui, .coursekit-modform .mform) .btn.btn-primary:not(:disabled),
+:is(.coursekit-ui, .coursekit-modform .mform) .btn.btn-danger:not(:disabled) {
+    box-shadow: var(--lx-shadow-xs), var(--lx-highlight), inset 0 0 0 1px rgba(0, 0, 0, .08);
+}
+:is(.coursekit-ui, .coursekit-modform .mform) .btn.btn-secondary {
+    background-color: var(--mds-bg-surface-default);
+    color: var(--mds-text-default);
+    border-color: transparent;
+    box-shadow: var(--lx-shadow-xs), inset 0 0 0 1px var(--mds-border-interactive-secondary-default);
+}
+:is(.coursekit-ui, .coursekit-modform .mform) .btn.btn-secondary:hover {
+    background-color: var(--mds-bg-surface-subtle);
+    box-shadow: var(--lx-shadow-xs), inset 0 0 0 1px var(--mds-border-interactive-secondary-hover);
+}
+:is(.coursekit-ui, .coursekit-modform .mform) .btn.btn-ghost {
+    background: transparent;
+    color: var(--mds-text-subtle);
+    border-color: transparent;
+}
+:is(.coursekit-ui, .coursekit-modform .mform) .btn.btn-ghost:hover {
+    background-color: var(--mds-bg-surface-strong);
+    color: var(--mds-text-default);
+}
+:is(.coursekit-ui, .coursekit-modform .mform) .btn:focus-visible,
+.coursekit-ui .mds-nav-pill:focus-visible,
+.coursekit-ui .mds-switch input:focus-visible + .mds-switch-track {
+    outline: 2px solid var(--mds-bg-interactive-primary-default);
+    outline-offset: 1px;
+    box-shadow: var(--lx-ring);
+}
+
+/* Badge. */
+.coursekit-ui .mds-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .01em;
+    line-height: 1.4;
+    white-space: nowrap;
+    border: 1px solid transparent;
+}
+.coursekit-ui .mds-badge--secondary,
+.mod-coursekit .mds-badge--secondary {
+    background: var(--mds-bg-surface-strong);
+    color: var(--mds-text-subtle);
+    border-color: var(--mds-border-default);
+}
+.coursekit-ui .mds-badge--success {
+    background: var(--mds-bg-feedback-success-light);
+    color: var(--mds-text-feedback-success);
+    border-color: var(--mds-border-feedback-success);
+}
+.coursekit-ui .mds-badge--warning {
+    background: var(--mds-bg-feedback-warning-light);
+    color: var(--mds-text-feedback-warning);
+    border-color: var(--mds-border-feedback-warning);
+}
+.coursekit-ui .mds-badge--danger {
+    background: var(--mds-bg-feedback-danger-light);
+    color: var(--mds-text-feedback-danger);
+    border-color: var(--mds-border-feedback-danger);
+}
+.coursekit-ui .mds-badge--info,
+.mod-coursekit .mds-badge--info {
+    background: var(--mds-bg-feedback-info-light);
+    color: var(--mds-text-feedback-info);
+    border-color: var(--mds-border-feedback-info);
+}
+.coursekit-ui .mds-badge--primary {
+    background: var(--mds-bg-feedback-primary-light);
+    color: var(--mds-text-feedback-primary);
+    border-color: var(--mds-border-feedback-primary);
+}
+
+/* Nav pills. */
+.coursekit-ui .mds-nav-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px;
+    margin: 0 0 24px;
+    list-style: none;
+    background: var(--mds-bg-surface-strong);
+    border-radius: 10px;
+    width: fit-content;
+    max-width: 100%;
+}
+.coursekit-ui .mds-nav-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 8px;
+    color: var(--mds-text-subtle);
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color var(--lx-fast) var(--lx-ease), color var(--lx-fast) var(--lx-ease);
+}
+.coursekit-ui .mds-nav-pill:hover {
+    color: var(--mds-text-default);
+    background: var(--mds-bg-surface-subtle);
+    text-decoration: none;
+}
+.coursekit-ui .mds-nav-pill--selected,
+.coursekit-ui .mds-nav-pill--selected:hover {
+    background: var(--mds-bg-surface-default);
+    color: var(--mds-text-default);
+    box-shadow: var(--lx-shadow-sm), inset 0 0 0 1px var(--mds-border-subtle);
+}
+
+/* Alert. */
+.coursekit-ui .mds-alert {
+    display: flex;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--mds-border-feedback-info);
+    background: var(--mds-bg-feedback-info-light);
+    color: var(--mds-text-feedback-info);
+    box-shadow: var(--lx-shadow-xs);
+    margin-bottom: 16px;
+}
+.coursekit-ui .mds-alert > .fa {
+    margin-top: 3px;
+}
+.coursekit-ui .mds-alert--warning {
+    border-color: var(--mds-border-feedback-warning);
+    background: var(--mds-bg-feedback-warning-light);
+    color: var(--mds-text-feedback-warning);
+}
+.coursekit-ui .mds-alert--success {
+    border-color: var(--mds-border-feedback-success);
+    background: var(--mds-bg-feedback-success-light);
+    color: var(--mds-text-feedback-success);
+}
+.coursekit-ui .mds-alert-title {
+    font-weight: 600;
+    margin: 0 0 2px;
+}
+.coursekit-ui .mds-alert p:last-child {
+    margin-bottom: 0;
+}
+
+/* Fields. */
+.coursekit-ui .mds-field {
+    margin-bottom: 16px;
+}
+.coursekit-ui .mds-field > label,
+.coursekit-ui .mds-label {
+    display: block;
+    font-weight: 500;
+    margin-bottom: 6px;
+}
+:is(.coursekit-ui, .coursekit-modform .mform) .form-control,
+:is(.coursekit-ui, .coursekit-modform .mform) .form-select,
+:is(.coursekit-ui, .coursekit-modform .mform) .custom-select {
+    min-height: 42px;
+    border-radius: 8px;
+    border-color: var(--mds-border-interactive-secondary-default);
+    background-color: var(--mds-bg-surface-default);
+    color: var(--mds-text-default);
+    box-shadow: var(--lx-shadow-xs);
+}
+:is(.coursekit-ui, .coursekit-modform .mform) .form-control:focus,
+:is(.coursekit-ui, .coursekit-modform .mform) .form-select:focus,
+:is(.coursekit-ui, .coursekit-modform .mform) .custom-select:focus {
+    border-color: var(--mds-bg-interactive-primary-default);
+    box-shadow: var(--lx-ring);
+}
+:is(.coursekit-ui, .coursekit-modform .mform) select.form-select,
+:is(.coursekit-ui, .coursekit-modform .mform) select.custom-select {
+    -webkit-appearance: none;
+    appearance: none;
+    padding-right: 40px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%236a737b' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    background-size: 16px 12px;
+    cursor: pointer;
+}
+:is(.coursekit-ui, .coursekit-modform .mform) select.form-select:hover,
+:is(.coursekit-ui, .coursekit-modform .mform) select.custom-select:hover {
+    border-color: var(--mds-bg-interactive-primary-default);
+}
+:is(.coursekit-ui, .coursekit-modform .mform) select:disabled {
+    background-color: var(--mds-bg-surface-subtle);
+    cursor: not-allowed;
+    opacity: .7;
+}
+[data-bs-theme="dark"] :is(.coursekit-ui, .coursekit-modform .mform) select.form-select,
+[data-bs-theme="dark"] :is(.coursekit-ui, .coursekit-modform .mform) select.custom-select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23c4c9ce' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+}
+.coursekit-ui .mds-supporting {
+    color: var(--mds-text-muted);
+    font-size: .875rem;
+    margin-top: 4px;
+}
+
+/* Moodle forms inside plugin screens. */
+:is(.coursekit-ui, .coursekit-modform) .mform .form-check-input {
+    border-color: var(--mds-border-interactive-secondary-default);
+    box-shadow: var(--lx-shadow-xs);
+}
+:is(.coursekit-ui, .coursekit-modform) .mform .form-check-input:checked {
+    background-color: var(--mds-bg-interactive-primary-default);
+    border-color: var(--mds-bg-interactive-primary-default);
+}
+:is(.coursekit-ui, .coursekit-modform) .mform .form-check-input:focus,
+:is(.coursekit-ui, .coursekit-modform) .mform textarea.form-control:focus {
+    box-shadow: var(--lx-ring);
+}
+:is(.coursekit-ui, .coursekit-modform) .mform .col-form-label {
+    font-weight: 500;
+}
+:is(.coursekit-ui, .coursekit-modform) .mform .tox-tinymce {
+    border-radius: 8px;
+    border-color: var(--mds-border-interactive-secondary-default);
+    box-shadow: var(--lx-shadow-xs);
+}
+
+/* Switch (MDS 32 x 18). */
+.coursekit-ui .mds-switch {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    margin: 0;
+}
+.coursekit-ui .mds-switch input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+.coursekit-ui .mds-switch-track {
+    flex: none;
+    position: relative;
+    width: 32px;
+    height: 18px;
+    border-radius: 999px;
+    background: #8f959e;
+    box-shadow: inset 0 1px 2px rgba(16, 24, 40, .12);
+    transition: background-color var(--lx-base) var(--lx-ease);
+}
+.coursekit-ui .mds-switch-track::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .25);
+    transition: transform var(--lx-base) var(--lx-ease);
+}
+.coursekit-ui .mds-switch input:checked + .mds-switch-track {
+    background: var(--mds-bg-interactive-primary-default);
+}
+.coursekit-ui .mds-switch input:checked + .mds-switch-track::after {
+    transform: translateX(14px);
+}
+
+/* Choicebox (single-select cards). */
+.coursekit-ui .mds-choicebox-group {
+    display: grid;
+    gap: 8px;
+}
+.coursekit-ui .mds-choicebox-group--row {
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+}
+.coursekit-ui .mds-choicebox-input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+.coursekit-ui .mds-choicebox {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin: 0;
+    padding: 12px 16px;
+    border: 1px solid var(--mds-border-default);
+    border-radius: 12px;
+    background: var(--mds-bg-surface-default);
+    box-shadow: var(--lx-shadow-xs);
+    cursor: pointer;
+    transition: border-color var(--lx-fast) var(--lx-ease), box-shadow var(--lx-fast) var(--lx-ease),
+        background-color var(--lx-fast) var(--lx-ease);
+}
+.coursekit-ui .mds-choicebox:hover {
+    border-color: var(--mds-border-interactive-secondary-hover);
+}
+.coursekit-ui .mds-choicebox-input:checked + .mds-choicebox {
+    background: var(--mds-bg-interactive-primary-default-light);
+    border-color: var(--mds-bg-interactive-primary-default);
+    box-shadow: 0 0 0 1px var(--mds-bg-interactive-primary-default);
+}
+.coursekit-ui .mds-choicebox-input:focus-visible + .mds-choicebox {
+    box-shadow: var(--lx-ring);
+}
+.coursekit-ui .mds-choicebox strong {
+    display: block;
+    font-weight: 600;
+}
+.coursekit-ui .mds-choicebox small {
+    color: var(--mds-text-muted);
+}
+
+/* Colour swatches. */
+.coursekit-ui .lx-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+.coursekit-ui .lx-swatch input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+.coursekit-ui .lx-swatch span {
+    display: block;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12);
+    transition: box-shadow var(--lx-fast) var(--lx-ease), transform var(--lx-fast) var(--lx-ease);
+}
+.coursekit-ui .lx-swatch input:checked + span {
+    box-shadow: 0 0 0 2px var(--mds-bg-surface-default), 0 0 0 4px var(--mds-text-default);
+}
+.coursekit-ui .lx-swatch input:focus-visible + span {
+    box-shadow: var(--lx-ring);
+}
+.coursekit-ui .lx-colorinput {
+    width: 44px;
+    height: 32px;
+    padding: 2px;
+    border-radius: 8px;
+    border: 1px solid var(--mds-border-interactive-secondary-default);
+    background: var(--mds-bg-surface-default);
+}
+
+/* Component toggle rows in the design studio. */
+.coursekit-ui .lx-togglelist {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.coursekit-ui .lx-togglelist li {
+    padding: 10px 0;
+    border-top: 1px solid var(--mds-border-subtle);
+}
+.coursekit-ui .lx-togglelist li:first-child {
+    border-top: 0;
+}
+
+/* Preview canvas. */
+.coursekit-ui .lx-canvas {
+    background: var(--lx-page);
+    border: 1px solid var(--mds-border-default);
+    border-radius: 12px;
+    padding: 24px;
+}
+.coursekit-ui .lx-canvas-item + .lx-canvas-item {
+    margin-top: 24px;
+}
+.coursekit-ui .lx-canvas-item[hidden] {
+    display: none;
+}
+
+/* Template cards. */
+.coursekit-ui .lx-tcard {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    height: 100%;
+}
+.coursekit-ui .lx-tcard-head {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+.coursekit-ui .lx-tcard-head h3 {
+    font-size: 1.05rem;
+    margin: 0 0 4px;
+}
+.coursekit-ui .lx-tcard-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.coursekit-ui .lx-tcard-foot {
+    margin-top: auto;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 12px;
+    border-top: 1px solid var(--mds-border-subtle);
+}
+.coursekit-ui .lx-empty {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--mds-text-muted);
+}
+.coursekit-ui .lx-empty .lx-icon {
+    margin-bottom: 12px;
+}
+
+/* Safeguard checklist. */
+.coursekit-ui .lx-checks {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.coursekit-ui .lx-checks li {
+    display: flex;
+    gap: 12px;
+    padding: 10px 0;
+    border-top: 1px solid var(--mds-border-subtle);
+}
+.coursekit-ui .lx-checks li:first-child {
+    border-top: 0;
+}
+.coursekit-ui .lx-checks .fa-circle-check {
+    color: #357a32;
+    margin-top: 3px;
+}
+.coursekit-ui .lx-checks .fa-circle-exclamation {
+    color: #b56d0a;
+    margin-top: 3px;
+}
+
+/* Tables. */
+.coursekit-ui .lx-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+.coursekit-ui .lx-table,
+.coursekit-ui .lx-table th,
+.coursekit-ui .lx-table td {
+    border: 0;
+}
+.coursekit-ui .lx-table th {
+    font-size: .75rem;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: var(--mds-text-muted);
+    font-weight: 600;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--mds-border-default);
+    text-align: start;
+}
+.coursekit-ui .lx-table td {
+    padding: 12px;
+    border-bottom: 1px solid var(--mds-border-subtle);
+    vertical-align: top;
+}
+.coursekit-ui .lx-table tr:last-child td {
+    border-bottom: 0;
+}
+.coursekit-ui .lx-table details summary {
+    cursor: pointer;
+    color: var(--mds-text-link-primary-default);
+}
+.coursekit-ui .lx-table pre {
+    white-space: pre-wrap;
+    font-size: .8rem;
+    max-height: 240px;
+    overflow: auto;
+    background: var(--mds-bg-surface-subtle);
+    padding: 8px;
+    border-radius: 6px;
+}
+
+/* 6. Published content: AI transparency label. */
+.mod-coursekit {
+    color: var(--mds-text-default);
+}
+.mod-coursekit .ck-ailabel {
+    margin-top: 12px;
+    font-size: .875rem;
+    color: var(--mds-text-muted);
+}
+.mod-coursekit .ck-ailabel summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    list-style: none;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--mds-bg-feedback-info-light);
+    color: var(--mds-text-feedback-info);
+    border: 1px solid var(--mds-border-feedback-info);
+    font-weight: 600;
+    font-size: .75rem;
+}
+.mod-coursekit .ck-ailabel summary::-webkit-details-marker {
+    display: none;
+}
+.mod-coursekit .ck-ailabel p {
+    margin: 8px 0 0;
+}
+
+/* 7. Approved content components (ck-*). MDS tokens for colour, type and spacing;
+ * brand accent and radius come from the approved design system. */
+.mod-coursekit {
+    font-family: var(--mds-font-family-base);
+}
+.mod-coursekit h3 {
+    font-size: var(--mds-font-size-h4);
+    font-weight: 600;
+    letter-spacing: -.01em;
+}
+.mod-coursekit h4 {
+    font-size: var(--mds-font-size-h5);
+    font-weight: 600;
+}
+.mod-coursekit .ck-hero {
+    padding: var(--mds-spacing-xl);
+    border-radius: var(--ck-radius);
+    background: linear-gradient(135deg, rgba(var(--ck-accent-rgb), .12), rgba(var(--ck-accent-rgb), .03));
+    border: 1px solid rgba(var(--ck-accent-rgb), .2);
+    margin-bottom: var(--mds-spacing-md);
+}
+.mod-coursekit .ck-hero h3 {
+    margin: 0 0 var(--mds-spacing-xs);
+}
+.mod-coursekit .ck-hero p:last-child {
+    margin-bottom: 0;
+}
+.mod-coursekit .ck-eyebrow {
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--ck-accent);
+    margin: 0 0 var(--mds-spacing-xs);
+}
+.mod-coursekit .ck-callout {
+    padding: var(--mds-spacing-sm) var(--mds-spacing-md);
+    border-radius: var(--ck-radius);
+    border: 1px solid var(--mds-border-feedback-info);
+    border-left-width: 4px;
+    background: var(--mds-bg-feedback-info-light);
+    color: var(--mds-text-feedback-info);
+    margin-bottom: var(--mds-spacing-md);
+    box-shadow: var(--lx-shadow-xs);
+}
+.mod-coursekit .ck-callout p:last-child {
+    margin-bottom: 0;
+}
+.mod-coursekit .ck-callout__title {
+    font-weight: 600;
+    margin-bottom: var(--mds-spacing-xxs);
+}
+.mod-coursekit .ck-callout--success {
+    border-color: var(--mds-border-feedback-success);
+    background: var(--mds-bg-feedback-success-light);
+    color: var(--mds-text-feedback-success);
+}
+.mod-coursekit .ck-callout--warning {
+    border-color: var(--mds-border-feedback-warning);
+    background: var(--mds-bg-feedback-warning-light);
+    color: var(--mds-text-feedback-warning);
+}
+.mod-coursekit .ck-callout--tip {
+    border-color: rgba(var(--ck-accent-rgb), .35);
+    background: rgba(var(--ck-accent-rgb), .06);
+    color: var(--mds-text-default);
+}
+.mod-coursekit .ck-cards {
+    display: grid;
+    gap: var(--mds-spacing-md);
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    margin-bottom: var(--mds-spacing-md);
+}
+.mod-coursekit .ck-card {
+    padding: var(--mds-spacing-lg);
+    border-radius: var(--ck-radius);
+    background: var(--mds-bg-surface-default);
+    border: 1px solid var(--mds-border-default);
+    box-shadow: var(--lx-shadow-sm);
+    border-top: 3px solid var(--ck-accent);
+}
+.mod-coursekit .ck-card h4 {
+    font-size: 1rem;
+    margin: 0 0 var(--mds-spacing-xxs);
+}
+.mod-coursekit .ck-card p:last-child {
+    margin-bottom: 0;
+}
+.mod-coursekit .ck-steps {
+    list-style: none;
+    counter-reset: ckstep;
+    padding: 0;
+    margin: 0 0 var(--mds-spacing-md);
+}
+.mod-coursekit .ck-steps > li {
+    counter-increment: ckstep;
+    position: relative;
+    padding: var(--mds-spacing-xxs) 0 var(--mds-spacing-md) var(--mds-spacing-xxl);
+    min-height: 40px;
+}
+.mod-coursekit .ck-steps > li::before {
+    content: counter(ckstep);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    color: #fff;
+    background: var(--ck-accent);
+    box-shadow: 0 0 0 4px rgba(var(--ck-accent-rgb), .15);
+}
+.mod-coursekit .ck-steps > li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 15px;
+    top: 36px;
+    bottom: 2px;
+    width: 2px;
+    background: rgba(var(--ck-accent-rgb), .2);
+}
+.mod-coursekit .ck-checklist {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 var(--mds-spacing-md);
+}
+.mod-coursekit .ck-checklist li {
+    position: relative;
+    padding: var(--mds-spacing-xs) 0 var(--mds-spacing-xs) var(--mds-spacing-xl);
+    border-bottom: 1px solid var(--mds-border-subtle);
+}
+.mod-coursekit .ck-checklist li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: var(--mds-spacing-sm);
+    width: 16px;
+    height: 16px;
+    border-radius: 5px;
+    border: 2px solid var(--ck-accent);
+    background: rgba(var(--ck-accent-rgb), .08);
+}
+.mod-coursekit .ck-accordion {
+    border: 1px solid var(--mds-border-default);
+    border-radius: var(--ck-radius);
+    background: var(--mds-bg-surface-default);
+    margin-bottom: var(--mds-spacing-xs);
+    box-shadow: var(--lx-shadow-xs);
+}
+.mod-coursekit .ck-accordion summary {
+    padding: var(--mds-spacing-sm) var(--mds-spacing-md);
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: var(--ck-radius);
+}
+.mod-coursekit .ck-accordion summary:focus-visible {
+    outline: 2px solid var(--mds-bg-interactive-primary-default);
+    outline-offset: 1px;
+    box-shadow: var(--lx-ring);
+}
+.mod-coursekit .ck-accordion[open] summary {
+    border-bottom: 1px solid var(--mds-border-subtle);
+    border-radius: var(--ck-radius) var(--ck-radius) 0 0;
+}
+.mod-coursekit .ck-accordion > :not(summary) {
+    margin: var(--mds-spacing-sm) var(--mds-spacing-md);
+}
+.mod-coursekit .ck-stats {
+    display: grid;
+    gap: var(--mds-spacing-sm);
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    margin-bottom: var(--mds-spacing-md);
+}
+.mod-coursekit .ck-stat {
+    padding: var(--mds-spacing-md);
+    border-radius: var(--ck-radius);
+    background: var(--mds-bg-surface-default);
+    border: 1px solid var(--mds-border-default);
+    box-shadow: var(--lx-shadow-xs);
+    text-align: center;
+}
+.mod-coursekit .ck-stat__value {
+    display: block;
+    font-size: 2rem;
+    line-height: 1.1;
+    font-weight: 600;
+    letter-spacing: -.02em;
+    color: var(--ck-accent);
+    font-variant-numeric: tabular-nums;
+}
+.mod-coursekit .ck-stat__label {
+    display: block;
+    margin-top: var(--mds-spacing-xxs);
+    color: var(--mds-text-muted);
+    font-size: var(--mds-font-size-small);
+}
+.mod-coursekit .ck-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid var(--mds-border-default);
+    border-radius: var(--ck-radius);
+    overflow: hidden;
+    margin-bottom: var(--mds-spacing-md);
+}
+.mod-coursekit .ck-table th {
+    background: rgba(var(--ck-accent-rgb), .08);
+    font-weight: 600;
+    text-align: start;
+}
+.mod-coursekit .ck-table th,
+.mod-coursekit .ck-table td {
+    padding: var(--mds-spacing-sm) var(--mds-spacing-md);
+    border-bottom: 1px solid var(--mds-border-subtle);
+}
+.mod-coursekit .ck-table tr:last-child td {
+    border-bottom: 0;
+}
+.mod-coursekit .ck-keypoint {
+    margin: 0 0 var(--mds-spacing-md);
+    padding: var(--mds-spacing-md) var(--mds-spacing-lg);
+    border-left: 4px solid var(--ck-accent);
+    border-radius: 0 var(--ck-radius) var(--ck-radius) 0;
+    background: rgba(var(--ck-accent-rgb), .05);
+    color: var(--mds-text-default);
+    font-size: var(--mds-font-size-lead);
+    font-weight: 500;
+}
+.mod-coursekit .ck-keypoint p:last-child {
+    margin-bottom: 0;
+}
+/* Pill follows the MDS Badge (pill, subtle). */
+.mod-coursekit .ck-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px var(--mds-spacing-xs);
+    border-radius: var(--mds-border-radius-pill);
+    font-size: .75rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: .01em;
+    background: rgba(var(--ck-accent-rgb), .1);
+    border: 1px solid rgba(var(--ck-accent-rgb), .25);
+    color: var(--ck-accent);
+}
+[data-bs-theme="dark"] .mod-coursekit .ck-eyebrow,
+[data-bs-theme="dark"] .mod-coursekit .ck-stat__value,
+[data-bs-theme="dark"] .mod-coursekit .ck-pill {
+    color: var(--mds-text-link-primary-default);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .coursekit-ui *,
+    .mod-coursekit * {
+        transition: none;
+        animation: none;
+    }
+}
+
+/* 8. Template studio, start chooser and template picker. */
+@media (min-width: 992px) {
+    .coursekit-ui .lx-split--studio {
+        grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+    }
+    .coursekit-ui .lx-split--studio > .lx-sticky {
+        position: sticky;
+        top: 72px;
+    }
+}
+.coursekit-ui .lx-split--studio > .lx-sticky .lx-card + .lx-card {
+    margin-top: var(--mds-spacing-md);
+}
+.coursekit-ui .lx-canvas--compact {
+    padding: var(--mds-spacing-md);
+    max-height: 60vh;
+    overflow: auto;
+}
+.coursekit-ui .lx-insertgrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--mds-spacing-xs);
+}
+.coursekit-ui .lx-insertgrid .btn {
+    text-align: start;
+}
+.coursekit-ui .lx-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mds-spacing-xxs);
+}
+.coursekit-ui .lx-chip {
+    font-family: Menlo, Consolas, monospace;
+    font-size: .75rem;
+    padding: 2px var(--mds-spacing-xs);
+    border-radius: var(--mds-border-radius-pill);
+    border: 1px solid var(--mds-border-interactive-secondary-default);
+    background: var(--mds-bg-surface-default);
+    color: var(--mds-text-subtle);
+    box-shadow: var(--lx-shadow-xs);
+    transition: border-color var(--lx-fast) var(--lx-ease), background-color var(--lx-fast) var(--lx-ease);
+}
+.coursekit-ui .lx-chip:hover {
+    border-color: var(--mds-bg-interactive-primary-default);
+    background: var(--mds-bg-interactive-primary-default-light);
+}
+.coursekit-ui .lx-chip:focus-visible {
+    outline: 2px solid var(--mds-bg-interactive-primary-default);
+    box-shadow: var(--lx-ring);
+}
+.coursekit-ui .lx-startcard {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mds-spacing-xs);
+    color: var(--mds-text-default);
+    text-decoration: none;
+}
+.coursekit-ui a.lx-startcard:hover {
+    color: var(--mds-text-default);
+    text-decoration: none;
+}
+.coursekit-ui a.lx-startcard:focus-visible {
+    outline: 2px solid var(--mds-bg-interactive-primary-default);
+    box-shadow: var(--lx-ring);
+}
+.coursekit-ui .lx-startcard strong {
+    font-size: var(--mds-font-size-h5);
+    font-weight: 600;
+}
+.coursekit-ui .lx-startcard--disabled {
+    opacity: .6;
+}
+.coursekit-ui .lx-picker {
+    display: grid;
+    gap: var(--mds-spacing-xs);
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    margin-bottom: var(--mds-spacing-md);
+}
+.coursekit-ui .lx-picker .mds-choicebox {
+    height: 100%;
+}
+.coursekit-ui .lx-pickergroup {
+    margin: var(--mds-spacing-md) 0 var(--mds-spacing-xs);
+}
+.coursekit-ui [data-coursekit-modecards] .mds-choicebox-group--row {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+.coursekit-modform .coursekit-ui[data-coursekit-templatepicker] {
+    margin-bottom: var(--mds-spacing-lg, 24px);
+}

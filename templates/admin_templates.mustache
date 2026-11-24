@@ -1,0 +1,79 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_coursekit/admin_templates
+
+    Template library as a card grid with type filters.
+
+    Example context (json):
+    {"filters": [{"label": "All", "url": "#", "selected": true}], "cards": [], "hascards": false, "newurl": "#"}
+}}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+    <nav aria-label="{{#str}} category, mod_coursekit {{/str}}">
+        <ul class="mds-nav-bar">
+            {{#filters}}
+            <li><a class="mds-nav-pill{{#selected}} mds-nav-pill--selected{{/selected}}" href="{{url}}"{{#selected}} aria-current="page"{{/selected}}>{{label}}</a></li>
+            {{/filters}}
+        </ul>
+    </nav>
+    <div class="lx-actions">
+        {{#aiurl}}<a class="mds-btn btn btn-secondary" href="{{aiurl}}"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> {{#str}} ai_draftwith, mod_coursekit {{/str}}</a>{{/aiurl}}
+        <a class="mds-btn btn btn-primary" href="{{newurl}}"><i class="fa-solid fa-plus" aria-hidden="true"></i> {{#str}} addtemplate, mod_coursekit {{/str}}</a>
+    </div>
+</div>
+{{#hascards}}
+<div class="lx-grid lx-grid--3">
+    {{#cards}}
+    <article class="lx-card lx-card--interactive lx-tcard">
+        <div class="lx-tcard-head">
+            <span class="lx-icon lx-icon--{{category}}"><i class="fa-solid {{icon}}" aria-hidden="true"></i></span>
+            <div>
+                <h3>{{name}}</h3>
+                <div class="lx-tcard-meta">
+                    <span class="mds-badge mds-badge--secondary">{{categoryname}}</span>
+                    <span class="mds-badge mds-badge--primary">{{version}}</span>
+                    {{#hidden}}<span class="mds-badge mds-badge--warning">{{#str}} hidden, mod_coursekit {{/str}}</span>{{/hidden}}
+                    {{#aiassisted}}<span class="mds-badge mds-badge--info"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>{{#str}} aiassisted, mod_coursekit {{/str}}</span>{{/aiassisted}}
+                </div>
+            </div>
+        </div>
+        <p class="lx-muted mb-0">{{description}}</p>
+        <div class="lx-tcard-foot">
+            <span class="lx-muted"><i class="fa-solid fa-cubes" aria-hidden="true"></i> {{uses}}</span>
+            <div class="lx-actions">
+                <a class="mds-btn btn btn-ghost btn-sm" href="{{previewurl}}">{{#str}} preview, mod_coursekit {{/str}}</a>
+                <a class="mds-btn btn btn-secondary btn-sm" href="{{editurl}}">{{#str}} edit {{/str}}</a>
+                <div class="dropdown">
+                    <button class="mds-btn btn btn-ghost btn-sm" type="button" data-bs-toggle="dropdown" data-toggle="dropdown" aria-expanded="false" aria-label="{{#str}} moreactionsfor, mod_coursekit, {{name}} {{/str}}">
+                        <i class="fa-solid fa-ellipsis" aria-hidden="true"></i>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end dropdown-menu-right">
+                        <a class="dropdown-item" href="{{duplicateurl}}">{{#str}} duplicate, mod_coursekit {{/str}}</a>
+                        <a class="dropdown-item" href="{{toggleurl}}">{{togglelabel}}</a>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item text-danger" href="{{deleteurl}}">{{#str}} deletetemplate, mod_coursekit {{/str}}</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </article>
+    {{/cards}}
+</div>
+{{/hascards}}
+{{^hascards}}
+<div class="lx-card lx-empty"><span class="lx-icon"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></span><p class="mb-0">{{#str}} emptylibrary, mod_coursekit {{/str}}</p></div>
+{{/hascards}}
