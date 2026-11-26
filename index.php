@@ -29,7 +29,9 @@ $course = $DB->get_record('course', ['id' => $id], '*', MUST_EXIST);
 require_course_login($course, true);
 $PAGE->set_pagelayout('incourse');
 
-\mod_coursekit\event\course_module_instance_list_viewed::create_from_course($course)->trigger();
+\mod_coursekit\event\course_module_instance_list_viewed::create([
+    'context' => context_course::instance($course->id),
+])->trigger();
 
 $PAGE->set_url('/mod/coursekit/index.php', ['id' => $course->id]);
 $PAGE->set_title(format_string($course->shortname) . ': ' . get_string('modulenameplural', 'mod_coursekit'));

@@ -152,6 +152,7 @@ if ($logid) {
             [$data->content, $removed] = design_system::enforce($data->content, true);
             $DB->update_record('coursekit', (object) (['id' => $instance->id, 'content' => $data->content,
                 'contentformat' => $data->contentformat, 'timemodified' => $now] + $aifields));
+            template_manager::purge_caches();
             ai::close($log, ai::STATUS_APPROVED, 0, $data->content);
         } else {
             if ($target === 'newtemplate') {

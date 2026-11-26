@@ -32,4 +32,14 @@ $definitions = [
         'simpledata' => true,
         'ttl' => 300,
     ],
+    // Templates read while a page renders, so many blocks on one course page share one query each.
+    'templates' => [
+        'mode' => cache_store::MODE_REQUEST,
+        'simplekeys' => true,
+    ],
+    // All blocks of a course, loaded once per request when the course page shows them.
+    'courseblocks' => [
+        'mode' => cache_store::MODE_REQUEST,
+        'simplekeys' => true,
+    ],
 ];

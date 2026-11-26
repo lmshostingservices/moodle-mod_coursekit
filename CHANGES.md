@@ -1,5 +1,18 @@
 # Changes
 
+## 1.2.1 (2026-11-26)
+
+Fixed
+- The Course Kit activity list (mod/coursekit/index.php) crashed with a fatal error on every Moodle version.
+- Blocks shown on the course page could be set to "must view" completion, which learners could never meet. The option is now switched off for those blocks and the form explains why.
+- People who may only read the AI log (mod/coursekit:viewailog) can now reach it from site administration.
+
+Changed
+- Course pages with many Course Kit blocks need far fewer database queries: blocks and templates are read once per page.
+
+Added
+- Behat acceptance tests, and PHPUnit tests for backup and restore, default capabilities, the clean-up task and the activity list event.
+
 ## 1.2.0 (2026-11-24)
 
 Fixed

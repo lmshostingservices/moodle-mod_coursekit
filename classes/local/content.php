@@ -511,5 +511,6 @@ class content {
             0
         );
         $DB->update_record('coursekit', $instance);
+        template_manager::purge_caches();
     }
 }
