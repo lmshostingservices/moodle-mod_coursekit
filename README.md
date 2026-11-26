@@ -13,7 +13,7 @@ Reusable course outlines, introductions, getting-started guides, assessment inst
 | Reuse across courses | Linked blocks follow the library; copies show "update available" with a preview |
 | Versioning | Every template change bumps its version, and linked blocks follow it |
 | Look and feel | Admin-approved design system with 18 components, live preview, light and dark mode, automatic text contrast |
-| AI | Optional AI drafting with human review, learner labels and a full activity log |
+| AI | Optional AI drafting with human review, learner labels and a full activity log, on LMS Labs credits or your own AI key |
 
 ## Features
 
@@ -23,7 +23,7 @@ Reusable course outlines, introductions, getting-started guides, assessment inst
 - **Placeholders**: `{coursefullname}`, `{courseshortname}`, `{coursecategory}`, `{startdate}`, `{enddate}`, `{teachers}`, `{sitename}`.
 - **Design system studio**: brand colour (text shades are adjusted automatically to keep WCAG AA contrast), corner style and 18 content components: hero, learning outcomes, callout, cards, numbered steps, timeline, checklist, accordion, key terms, stats row, table, key point, quote, contact card, resource list, button link, image with caption and pill. A site administrator approves it, and the approval is invalidated if anything changes.
 - **Learning outcomes**: when Moodle's outcomes are switched on and the course has outcomes, the Learning outcomes block lists them (with a link to Moodle 5.3's learning outcomes page that shows the linked activities). Otherwise the list the author wrote is shown.
-- **AI drafting (optional, off by default)** through either the Moodle AI subsystem or LMS Labs credits.
+- **AI drafting (optional, off by default)** through LMS Labs credits or Bring your own AI (your Moodle AI providers, or your own Anthropic, OpenAI or Google Gemini key).
 - **Visual admin centre** at Site administration > Plugins > Activity modules > Course Kit.
 - Backup and restore, Privacy API, events, completion on view, scheduled log clean-up.
 
@@ -39,11 +39,40 @@ Course Kit's AI drafting writes course information for teachers to review. It do
 - Every request is logged with prompt, AI output, published content, whether the reviewer changed it, the model, credits and review decision. The admin centre shows how often reviewers edit drafts, and the log can be filtered and downloaded as CSV. Retention is at least six months.
 - Only course-level details are sent, never learner data. The Privacy API covers every record.
 
+## Pricing
+
+| | LMS Labs credits | Bring your own AI |
+|---|---|---|
+| Course Kit | One-off purchase | Yearly subscription: **US$500 per year plus GST** (the "All LMS Labs plugins" Bring your own AI plan) |
+| AI drafting | Charged to your LMS Labs credits | Your own provider bills you directly; no LMS Labs credits used |
+| Where AI calls run | LMS Labs server | Your Moodle site, straight to your provider |
+
+The template library, design system, linked blocks and everything else that is not AI drafting work the same on both. LMS Labs credits stay available on every site as the no-key option.
+
+## Bring your own AI key (optional)
+
+With a yearly LMS Labs Bring your own AI subscription, Course Kit drafts with your own AI instead of LMS Labs credits:
+
+- **Moodle AI**: any provider set up under Site administration > General > AI that can generate text (Moodle 4.5: OpenAI, Azure OpenAI; 5.2: also Gemini, AWS Bedrock, Ollama, DeepSeek; 5.3: also Anthropic).
+- **Your own key**: Anthropic, OpenAI or Google Gemini, entered once for every LMS Labs plugin.
+
+Keys and the licence live in **AI Grader Central Config** (`local_aiconfig`) 1.1.0 or later, at Site administration > Plugins > Local plugins > Bring your own AI. Course Kit never stores provider keys. To set it up:
+
+1. Install AI Grader Central Config 1.1.0 or later.
+2. In Course Kit's admin centre, open AI and compliance, choose **Bring your own AI** and select **Subscribe yearly**. Stripe Checkout takes payment and the licence key installs itself when you return.
+3. On the Bring your own AI page, set **Text** to Moodle AI or your own key.
+
+Course Kit only uses the Text service. Calls go from your Moodle site straight to your provider; LMS Labs only sees the daily licence check. Drafts get exactly the same instructions as LMS Labs credits drafts, and the design system check, human review, learner label and AI log work the same way. "Manage Bring your own AI" opens the licence page, where "Manage billing" opens Stripe's billing portal.
+
+If the subscription lapses, AI drafting keeps working for a 14-day grace period with a notice in the admin centre, then stops until you renew or choose LMS Labs credits. Published content and learners are never affected.
+
+**Upgrading from 1.2:** Moodle AI is now part of Bring your own AI. Sites that were drafting with Moodle AI keep using it for 30 days after the upgrade, with a notice showing the date, then need a subscription or LMS Labs credits.
+
 ## Outside service: LMS Labs credits (optional)
 
-AI drafting can use the LMS Labs AI service instead of the Moodle AI subsystem. This is a paid service from LMS Hosting Services. To use it, get an API URL and key from your LMS Labs account, then choose "LMS Labs credits" in the admin centre (AI and compliance) and enter them. The URL must use https.
+AI drafting can use the LMS Labs AI service, with no subscription. This is a paid service from LMS Hosting Services. To use it, get an API URL and key from your LMS Labs account, then choose "LMS Labs credits" in the admin centre (AI and compliance) and enter them. The URL must use https.
 
-When it is used, the teacher's brief and basic course details (course name, short name, category, dates and learning outcome names) are sent to LMS Labs with an anonymous site identifier for billing. No learner data and no user identity is sent. Without a key, Course Kit works fully and AI drafting can use the Moodle AI subsystem or stay off.
+When it is used, the teacher's brief and basic course details (course name, short name, category, dates and learning outcome names) are sent to LMS Labs with an anonymous site identifier for billing. No learner data and no user identity is sent. Without a key, Course Kit works fully and AI drafting can use Bring your own AI or stay off.
 
 API used by the client in `classes/local/lmslabs_client.php`:
 
@@ -52,14 +81,14 @@ API used by the client in `classes/local/lmslabs_client.php`:
 
 ## Requirements
 
-Moodle 4.5 to 5.3 and PHP 8.1 or later (Moodle 5.x needs PHP 8.2 or later). Works with PostgreSQL and MySQL/MariaDB. Learning outcome links to activities need Moodle 5.3.
+Moodle 4.5 to 5.3 and PHP 8.1 or later (Moodle 5.x needs PHP 8.2 or later). Bring your own AI also needs AI Grader Central Config (`local_aiconfig`) 1.1.0 or later and the PHP sodium extension. Works with PostgreSQL and MySQL/MariaDB. Learning outcome links to activities need Moodle 5.3.
 
 ## Installation
 
 1. Unzip into `mod/coursekit` (on Moodle 5.1 and later, `public/mod/coursekit`), or upload the ZIP at Site administration > Plugins > Install plugins.
 2. Visit Site administration > Notifications.
 3. Open Site administration > Plugins > Activity modules > Course Kit to review the starter templates and approve the design system.
-4. Optional: switch on AI drafting in the admin centre's AI and compliance tab.
+4. Optional: switch on AI drafting in the admin centre's AI and compliance tab, with LMS Labs credits or Bring your own AI (needs AI Grader Central Config 1.1.0 or later).
 
 ## Support
 

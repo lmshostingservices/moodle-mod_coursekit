@@ -1,6 +1,6 @@
 # Course Kit and the EU AI Act
 
-Course Kit 1.2.0. Checked against the AI Act text and guidance available on 24 November 2026. This is the provider's technical analysis, not legal advice.
+Course Kit 1.3.0. Checked against the AI Act text and guidance available on 24 November 2026. This is the provider's technical analysis, not legal advice.
 
 ## 1. What the AI does
 
@@ -29,7 +29,8 @@ Course Kit can draft course information (outlines, introductions, instructions, 
 
 - **LMS Hosting Services (provider of Course Kit):** design the safeguards below, keep this document and the instructions current, mark AI output, pass on model information from the LMS Labs service, and fix reported problems.
 - **The school, RTO or company running Moodle (deployer):** decide whether to switch AI on, give staff AI guidance or training (Art. 4), make sure reviewers really check drafts, and keep the log for its retention period.
-- **The model supplier** (your Moodle AI provider, or the model behind LMS Labs): general-purpose AI model duties (Arts. 53 and 55).
+- **The model supplier** (your Moodle AI provider, the vendor behind your own key with Bring your own AI, or the model behind LMS Labs): general-purpose AI model duties (Arts. 53 and 55).
+- **Bring your own AI:** calls go from the deployer's Moodle site straight to the provider the deployer chose, under the deployer's own agreement with that provider. The safeguards below apply in the same way whichever provider writes the draft, and the log records the provider and model.
 
 ## 5. Safeguards and where they are
 
@@ -42,7 +43,7 @@ Course Kit can draft course information (outlines, introductions, instructions, 
 | AI literacy | Art. 4 | Notice before each use, AI policy shown and accepted before the first request, optional link to the organisation's AI guidance. |
 | Control of use | Arts. 4 and 26 (good practice) | Off by default, capability based, daily request limit per person, site-wide switch. |
 | Output control | Art. 15 (good practice) | Output is limited to the approved design system; scripts, styles, unknown classes and media are removed. |
-| Data protection | GDPR | Only course details and the brief are sent, never learner data. Privacy API covers all records. |
+| Data protection | GDPR | Only course details and the brief are sent, never learner data. With Bring your own AI they go only to the site's chosen provider; API keys are held by AI Grader Central Config and never logged. Privacy API covers all records. |
 
 ## 6. Instructions for use (summary)
 

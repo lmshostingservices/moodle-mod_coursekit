@@ -86,10 +86,10 @@ if ($action !== '') {
             break;
         case 'ai/save':
             set_config('enableai', optional_param('enableai', 0, PARAM_BOOL), 'mod_coursekit');
-            $provider = optional_param('aiprovider', ai::PROVIDER_CORE, PARAM_ALPHA);
+            $provider = optional_param('aiprovider', ai::PROVIDER_LMSLABS, PARAM_ALPHA);
             set_config(
                 'aiprovider',
-                $provider === ai::PROVIDER_LMSLABS ? ai::PROVIDER_LMSLABS : ai::PROVIDER_CORE,
+                $provider === ai::PROVIDER_BYOK ? ai::PROVIDER_BYOK : ai::PROVIDER_LMSLABS,
                 'mod_coursekit'
             );
             $apiurl = trim(optional_param('lmslabsapiurl', '', PARAM_RAW_TRIMMED));
@@ -336,8 +336,9 @@ switch ($tab) {
             'body' => get_string('safeguard_' . $title . '_desc', 'mod_coursekit'), 'ref' => $ref];
         $context['ai'] = [
             'enabled' => $enabled,
-            'core' => $provider === ai::PROVIDER_CORE,
+            'byok' => $provider === ai::PROVIDER_BYOK,
             'lmslabs' => $provider === ai::PROVIDER_LMSLABS,
+            'licence' => ai::licence_panel($provider),
             'apiurl' => get_config('mod_coursekit', 'lmslabsapiurl'),
             'haskey' => (string) get_config('mod_coursekit', 'lmslabsapikey') !== '',
             'balance' => $balance,
@@ -348,7 +349,6 @@ switch ($tab) {
             'oversight' => $oversight,
             'oversightlow' => $oversight['percent'] !== null && $oversight['approved'] >= 10 && $oversight['percent'] < 5,
             'hasoversight' => $oversight['approved'] > 0,
-            'coreaiurl' => (new moodle_url('/admin/settings.php', ['section' => 'aiprovider']))->out(false),
             'designurl' => (new moodle_url('/mod/coursekit/admin.php', ['tab' => 'design']))->out(false),
             'reason' => ai::unavailable_reason(),
             'safeguards' => [

@@ -30,5 +30,6 @@
 function xmldb_coursekit_uninstall() {
     global $DB;
     $DB->delete_records('user_preferences', ['name' => 'mod_coursekit_aipolicy']);
+    $DB->delete_records('user_preferences', ['name' => 'mod_coursekit_aipolicy_byok']);
     return true;
 }

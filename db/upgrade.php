@@ -59,5 +59,18 @@ function xmldb_coursekit_upgrade($oldversion) {
         upgrade_mod_savepoint(true, 2026112410, 'coursekit');
     }
 
+    if ($oldversion < 2026112601) {
+        // Moodle AI is now part of Bring your own AI, which needs a yearly LMS Labs licence. Sites that were
+        // drafting with Moodle AI keep it for 30 days, so nobody loses AI drafting the day they upgrade.
+        $provider = get_config('mod_coursekit', 'aiprovider');
+        if ($provider !== 'lmslabs') {
+            set_config('aiprovider', 'byok', 'mod_coursekit');
+            if (get_config('mod_coursekit', 'enableai')) {
+                set_config('moodleaiuntil', time() + 30 * DAYSECS, 'mod_coursekit');
+            }
+        }
+        upgrade_mod_savepoint(true, 2026112601, 'coursekit');
+    }
+
     return true;
 }
