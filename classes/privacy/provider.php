@@ -255,6 +255,7 @@ class provider implements
             $DB->set_field('coursekit_template', 'usermodified', 0);
             $DB->set_field('coursekit_template', 'aiapprovedby', 0);
         }
+        \mod_coursekit\local\template_manager::purge_caches();
     }
 
     /**
@@ -301,5 +302,6 @@ class provider implements
             $DB->set_field_select('coursekit_template', 'usermodified', 0, "usermodified $insql", $params);
             $DB->set_field_select('coursekit_template', 'aiapprovedby', 0, "aiapprovedby $insql", $params);
         }
+        \mod_coursekit\local\template_manager::purge_caches();
     }
 }

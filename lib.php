@@ -114,6 +114,7 @@ function coursekit_save_content(stdClass $data, ?stdClass $previous = null): voi
         $instance->timemodified = time();
         $DB->update_record('coursekit', $instance);
     }
+    template_manager::purge_caches();
 }
 
 /**
@@ -187,6 +188,7 @@ function coursekit_delete_instance($id): bool {
         ['target' => 'instance', 'targetid' => $id]
     );
     $DB->delete_records('coursekit', ['id' => $id]);
+    template_manager::purge_caches();
     return true;
 }
 
@@ -231,7 +233,14 @@ function coursekit_cm_info_view(cm_info $cm): void {
     if (!is_array($customdata) || (int) ($customdata['display'] ?? 0) !== content::DISPLAY_COURSEPAGE) {
         return;
     }
-    $instance = $DB->get_record('coursekit', ['id' => $cm->instance]);
+    // Load every block of the course at once: a course page shows them all.
+    $cache = cache::make('mod_coursekit', 'courseblocks');
+    $blocks = $cache->get($cm->course);
+    if ($blocks === false) {
+        $blocks = $DB->get_records('coursekit', ['course' => $cm->course]);
+        $cache->set($cm->course, $blocks);
+    }
+    $instance = isset($blocks[$cm->instance]) ? clone $blocks[$cm->instance] : null;
     if (!$instance) {
         return;
     }

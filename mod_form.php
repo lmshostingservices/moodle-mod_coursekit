@@ -102,7 +102,28 @@ class mod_coursekit_mod_form extends moodleform_mod {
         ]);
 
         $this->standard_coursemodule_elements();
+        // Blocks shown on the course page have no page to open, so "view" completion could never be met.
+        if ($mform->elementExists('completionview')) {
+            $mform->disabledIf('completionview', 'display', 'eq', content::DISPLAY_COURSEPAGE);
+        }
         $this->add_action_buttons();
+    }
+
+    /**
+     * Validate the form.
+     *
+     * @param array $data
+     * @param array $files
+     * @return array Errors keyed by element name.
+     */
+    public function validation($data, $files) {
+        $errors = parent::validation($data, $files);
+        $display = (int) ($data['display'] ?? content::DISPLAY_COURSEPAGE);
+        $automatic = (int) ($data['completion'] ?? COMPLETION_TRACKING_NONE) === COMPLETION_TRACKING_AUTOMATIC;
+        if ($display === content::DISPLAY_COURSEPAGE && $automatic && !empty($data['completionview'])) {
+            $errors['display'] = get_string('error_completionview', 'mod_coursekit');
+        }
+        return $errors;
     }
 
     /**

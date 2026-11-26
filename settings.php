@@ -24,7 +24,12 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-if ($hassiteconfig || has_capability('mod/coursekit:managetemplates', context_system::instance())) {
+if (
+    $hassiteconfig || has_any_capability(
+        ['mod/coursekit:managetemplates', 'mod/coursekit:viewailog'],
+        context_system::instance()
+    )
+) {
     $ADMIN->add('modsettings', new admin_category(
         'modcoursekitfolder',
         new lang_string('pluginname', 'mod_coursekit'),
@@ -35,7 +40,7 @@ if ($hassiteconfig || has_capability('mod/coursekit:managetemplates', context_sy
         'mod_coursekit_admin',
         new lang_string('admincentre', 'mod_coursekit'),
         new moodle_url('/mod/coursekit/admin.php'),
-        'mod/coursekit:managetemplates'
+        ['mod/coursekit:managetemplates', 'mod/coursekit:viewailog']
     ));
 
     if ($ADMIN->fulltree) {

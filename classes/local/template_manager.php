@@ -94,7 +94,23 @@ class template_manager {
         if (!$id) {
             return null;
         }
-        return $DB->get_record('coursekit_template', ['id' => $id]) ?: null;
+        $cache = \cache::make('mod_coursekit', 'templates');
+        $template = $cache->get($id);
+        if ($template === false) {
+            $template = $DB->get_record('coursekit_template', ['id' => $id]);
+            if ($template) {
+                $cache->set($id, $template);
+            }
+        }
+        return $template ? clone $template : null;
+    }
+
+    /**
+     * Forget templates and blocks read earlier in this request, after a change.
+     */
+    public static function purge_caches(): void {
+        \cache::make('mod_coursekit', 'templates')->purge();
+        \cache::make('mod_coursekit', 'courseblocks')->purge();
     }
 
     /**
@@ -173,6 +189,7 @@ class template_manager {
             'timemodified' => $now,
         ];
         $record->id = $DB->insert_record('coursekit_template', $record);
+        self::purge_caches();
         \mod_coursekit\event\template_created::create([
             'objectid' => $record->id,
             'context' => context_system::instance(),
@@ -208,6 +225,7 @@ class template_manager {
         $record->usermodified = $USER->id ?? 0;
         $record->timemodified = time();
         $DB->update_record('coursekit_template', $record);
+        self::purge_caches();
         if ((int) $record->version !== (int) $current->version) {
             \mod_coursekit\task\refresh_linked_blocks::queue((int) $record->id);
         }
@@ -235,6 +253,7 @@ class template_manager {
         $context = context_system::instance();
         get_file_storage()->delete_area_files($context->id, 'mod_coursekit', self::FILEAREA, $id);
         $DB->delete_records('coursekit_template', ['id' => $id]);
+        self::purge_caches();
         \mod_coursekit\event\template_deleted::create([
             'objectid' => $id,
             'context' => $context,

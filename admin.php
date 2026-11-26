@@ -43,6 +43,10 @@ $tabs = [
 if (!isset($tabs[$tab])) {
     $tab = 'overview';
 }
+// People who may only read the AI log (for example a compliance officer) land on the log.
+if ($tab === 'overview' && !has_capability('mod/coursekit:managetemplates', context_system::instance())) {
+    $tab = 'log';
+}
 
 admin_externalpage_setup('mod_coursekit_admin', '', ['tab' => $tab]);
 $syscontext = context_system::instance();
