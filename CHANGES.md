@@ -1,5 +1,21 @@
 # Changes
 
+## 1.3.0 (2026-11-27)
+
+Course Kit is now marked Stable: every go-live test on Moodle 4.5, 5.2 and 5.3 passed.
+
+Added
+- Bring your own AI key. With a yearly LMS Labs subscription for Course Kit (US$500 per year plus GST, one plan, no tiers), AI drafting runs on your Moodle AI providers or your own Anthropic, OpenAI or Google Gemini key, straight from your site to your provider. Keys and the licence are shared with every LMS Labs plugin through AI Grader Central Config 1.2.0 or later; Course Kit never stores provider keys.
+- Licence panel in the admin centre (AI and compliance): plan, renewal date, the provider and model in use, a 14-day grace period notice, and links to subscribe or manage Bring your own AI.
+- Separate AI policy for Bring your own AI, so users accept it again when the provider changes.
+- PHPUnit tests for licence rules, routing, prompt parity with LMS Labs credits, logging, grace period and the upgrade transition. CI installs the shared engine on Moodle 4.5, 5.2 and 5.3.
+
+Changed
+- AI provider choices are now LMS Labs credits (one-off purchase) and Bring your own AI (yearly subscription). New sites start on LMS Labs credits.
+- Moodle AI is part of Bring your own AI. Sites upgrading with Moodle AI drafting switched on keep using it for 30 days, with a notice showing the date.
+- The AI log records "Bring your own AI" with the provider and model (never the key).
+- LMS Labs credits use the live LMS Labs Moodle plugin API (`/api/moodle/coursekit/generate` and `/api/moodle/credits`) with the site address and API key, the same as other LMS Labs plugins. The API URL can stay empty for https://lms-labs.com. Sites with unlimited credits see "Unlimited credits", and running out of credits gets a clear message.
+
 ## 1.2.1 (2026-11-26)
 
 Fixed

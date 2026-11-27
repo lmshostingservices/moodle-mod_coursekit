@@ -242,6 +242,19 @@
 .coursekit-ui .lx-actions--end {
     justify-content: flex-end;
 }
+.coursekit-ui .lx-card.lx-card--inset {
+    background: var(--mds-bg-surface-subtle);
+    box-shadow: none;
+    padding: var(--mds-spacing-md);
+}
+.coursekit-ui .lx-licence-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mds-spacing-xs);
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--mds-spacing-xs);
+}
 
 /* 4. Activity icon tile (MDS ActivityIcon look). */
 .coursekit-ui .lx-icon {

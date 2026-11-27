@@ -20,7 +20,7 @@
     AI provider, LMS Labs credits and EU AI Act safeguards.
 
     Example context (json):
-    {"actionurl": "https://example.com/mod/coursekit/admin.php", "enabled": false, "core": true, "lmslabs": false, "retentions": [{"days": 365, "label": "365 days", "selected": true}], "safeguards": [{"ok": true, "title": "Human approval", "body": "Text", "ref": "Art. 14"}], "dailylimit": 20, "literacyurl": "", "hasoversight": true, "oversight": {"approved": 12, "edited": 9, "percent": 75}, "oversightlow": false}
+    {"actionurl": "https://example.com/mod/coursekit/admin.php", "enabled": false, "byok": true, "lmslabs": false, "licence": {"engine": true, "active": true, "plan": "Pro", "ingrace": false, "graceuntil": "", "renews": "1 December 2027", "ending": false, "model": "anthropic: claude-sonnet-5-5", "transition": false, "transitionuntil": "", "reason": null, "manageurl": "https://example.com/local/aiconfig/byok.php", "websiteurl": "https://lms-labs.com"}, "retentions": [{"days": 365, "label": "365 days", "selected": true}], "safeguards": [{"ok": true, "title": "Human approval", "body": "Text", "ref": "Art. 14"}], "dailylimit": 20, "literacyurl": "", "hasoversight": true, "oversight": {"approved": 12, "edited": 9, "percent": 75}, "oversightlow": false}
 }}
 <div class="lx-split">
     <form method="post" action="{{actionurl}}" class="lx-card">
@@ -43,21 +43,49 @@
                 </label>
             </div>
             <div>
-                <input class="mds-choicebox-input" type="radio" name="aiprovider" id="ck-provider-core" value="core" {{#core}}checked{{/core}}>
-                <label class="mds-choicebox" for="ck-provider-core">
-                    <span class="lx-icon lx-icon--sm lx-icon--custom"><i class="fa-solid fa-server" aria-hidden="true"></i></span>
-                    <span><strong>{{#str}} provider_core, mod_coursekit {{/str}}</strong><small>{{#str}} provider_core_desc, mod_coursekit {{/str}} <a href="{{coreaiurl}}">{{#str}} provider_core_link, mod_coursekit {{/str}}</a></small></span>
+                <input class="mds-choicebox-input" type="radio" name="aiprovider" id="ck-provider-byok" value="byok" {{#byok}}checked{{/byok}}>
+                <label class="mds-choicebox" for="ck-provider-byok">
+                    <span class="lx-icon lx-icon--sm lx-icon--custom"><i class="fa-solid fa-key" aria-hidden="true"></i></span>
+                    <span><strong>{{#str}} provider_byok, mod_coursekit {{/str}}</strong><small>{{#str}} provider_byok_desc, mod_coursekit {{/str}}</small></span>
                 </label>
             </div>
         </div>
+        {{#licence}}
+        <div class="lx-card lx-card--inset mt-3" id="ck-byok-licence">
+            <div class="lx-licence-head">
+                <p class="mds-label mb-0">{{#str}} byok_licence, mod_coursekit {{/str}}</p>
+                {{#active}}
+                    {{^ingrace}}<span class="mds-badge mds-badge--success"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>{{#str}} byok_active, mod_coursekit, {{plan}} {{/str}}</span>{{/ingrace}}
+                    {{#ingrace}}<span class="mds-badge mds-badge--warning"><i class="fa-solid fa-clock" aria-hidden="true"></i>{{#str}} byok_ingrace_badge, mod_coursekit {{/str}}</span>{{/ingrace}}
+                {{/active}}
+                {{^active}}<span class="mds-badge mds-badge--secondary">{{#str}} byok_inactive, mod_coursekit {{/str}}</span>{{/active}}
+            </div>
+            <p class="lx-muted">{{#str}} byok_pricing, mod_coursekit {{/str}}</p>
+            {{#model}}<p class="mb-2"><i class="fa-solid fa-microchip" aria-hidden="true"></i> {{#str}} byok_using, mod_coursekit, {{model}} {{/str}}</p>{{/model}}
+            {{#renews}}{{^ingrace}}<p class="lx-muted mb-2">{{#ending}}{{#str}} byok_ends, mod_coursekit, {{renews}} {{/str}}{{/ending}}{{^ending}}{{#str}} byok_renews, mod_coursekit, {{renews}} {{/str}}{{/ending}}</p>{{/ingrace}}{{/renews}}
+            {{#ingrace}}
+            <div class="mds-alert mds-alert--warning" role="status"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><div><p>{{#str}} byok_ingrace, mod_coursekit, {{graceuntil}} {{/str}}</p></div></div>
+            {{/ingrace}}
+            {{#transition}}
+            <div class="mds-alert mds-alert--warning" role="status"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><div><p>{{#str}} byok_transition, mod_coursekit, {{transitionuntil}} {{/str}}</p></div></div>
+            {{/transition}}
+            {{#reason}}
+            <div class="mds-alert mds-alert--info" role="status"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><div><p>{{reason}}</p></div></div>
+            {{/reason}}
+            <div class="lx-actions">
+                {{#engine}}<a class="mds-btn btn btn-secondary" href="{{manageurl}}"><i class="fa-solid fa-key" aria-hidden="true"></i> {{#active}}{{#str}} byok_manage, mod_coursekit {{/str}}{{/active}}{{^active}}{{#str}} byok_subscribe, mod_coursekit {{/str}}{{/active}}</a>{{/engine}}
+                {{^engine}}<a class="mds-btn btn btn-secondary" href="{{websiteurl}}" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> {{#str}} byok_getengine, mod_coursekit {{/str}}</a>{{/engine}}
+            </div>
+        </div>
+        {{/licence}}
         <hr class="lx-divider">
         <div class="d-flex justify-content-between align-items-center mb-2">
             <p class="mds-label mb-0">{{#str}} lmslabs_account, mod_coursekit {{/str}}</p>
-            {{#hasbalance}}<span class="mds-badge mds-badge--success"><i class="fa-solid fa-coins" aria-hidden="true"></i>{{#str}} lmslabs_balance, mod_coursekit, {{balance}} {{/str}}</span>{{/hasbalance}}
+            {{#hasbalance}}<span class="mds-badge mds-badge--success"><i class="fa-solid fa-coins" aria-hidden="true"></i>{{balance}}</span>{{/hasbalance}}
         </div>
         <div class="mds-field">
             <label for="ck-apiurl">{{#str}} settings_lmslabsapiurl, mod_coursekit {{/str}}</label>
-            <input class="form-control" type="url" id="ck-apiurl" name="lmslabsapiurl" value="{{apiurl}}" placeholder="https://api.example.com" pattern="https://.+" aria-describedby="ck-apiurl-help">
+            <input class="form-control" type="url" id="ck-apiurl" name="lmslabsapiurl" value="{{apiurl}}" placeholder="https://lms-labs.com" pattern="https://.+" aria-describedby="ck-apiurl-help">
             <p class="mds-supporting" id="ck-apiurl-help">{{#str}} settings_lmslabsapiurl_desc, mod_coursekit {{/str}}</p>
         </div>
         <div class="mds-field">

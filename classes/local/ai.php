@@ -55,19 +55,156 @@ class ai {
     /** @var int Default number of AI requests one person can make in 24 hours. */
     public const DEFAULT_DAILY_LIMIT = 20;
 
-    /** @var string Use the Moodle AI subsystem and the provider the site set up. */
-    public const PROVIDER_CORE = 'core';
     /** @var string Use the LMS Labs AI service, charged to LMS Labs credits. */
     public const PROVIDER_LMSLABS = 'lmslabs';
+    /**
+     * @var string Bring your own AI: the site's Moodle AI providers or its own Anthropic, OpenAI or Gemini key,
+     * set once for every LMS Labs plugin in AI Grader Central Config (local_aiconfig). Needs a yearly licence.
+     */
+    public const PROVIDER_BYOK = 'byok';
+    /**
+     * @var string Moodle AI called directly, as Course Kit 1.2 did. Only used while a site upgraded from 1.2
+     * is in its transition period (see transition_until()), and stored in older log rows.
+     */
+    public const PROVIDER_CORE = 'core';
+
+    /** @var string Frankenstyle name the licence must cover. */
+    public const COMPONENT = 'mod_coursekit';
+    /** @var int Lowest local_aiconfig version with the Bring your own AI engine and per-plugin plans (1.2.0). */
+    public const AICONFIG_MIN_VERSION = 2026112700;
+    /** @var int Days a site upgraded from 1.2 keeps using Moodle AI directly before it needs a licence. */
+    public const TRANSITION_DAYS = 30;
 
     /**
-     * The provider chosen in settings.
+     * The provider chosen in settings: LMS Labs credits or Bring your own AI.
      *
      * @return string
      */
     public static function provider(): string {
         $provider = get_config('mod_coursekit', 'aiprovider');
-        return $provider === self::PROVIDER_LMSLABS ? self::PROVIDER_LMSLABS : self::PROVIDER_CORE;
+        return $provider === self::PROVIDER_BYOK ? self::PROVIDER_BYOK : self::PROVIDER_LMSLABS;
+    }
+
+    /**
+     * Is the shared Bring your own AI engine (local_aiconfig 1.2.0 or later) installed?
+     *
+     * @return bool
+     */
+    public static function engine_installed(): bool {
+        if (!class_exists('\\local_aiconfig\\byok\\ai') || !class_exists('\\local_aiconfig\\byok\\licence')) {
+            return false;
+        }
+        return (int) get_config('local_aiconfig', 'version') >= self::AICONFIG_MIN_VERSION;
+    }
+
+    /**
+     * When a site upgraded from Course Kit 1.2 with Moodle AI stops using it without a licence, or 0.
+     *
+     * @return int
+     */
+    public static function transition_until(): int {
+        return (int) get_config('mod_coursekit', 'moodleaiuntil');
+    }
+
+    /**
+     * Where Bring your own AI calls go right now.
+     *
+     * @return string|null engine (local_aiconfig, licensed and ready), core (Moodle AI directly, transition
+     *                     period only) or null when Bring your own AI cannot be used.
+     */
+    public static function byok_route(): ?string {
+        if (self::engine_installed()) {
+            $source = \local_aiconfig\byok\router::source(self::COMPONENT, \local_aiconfig\byok\router::TEXT);
+            if ($source !== \local_aiconfig\byok\router::CREDITS) {
+                return 'engine';
+            }
+        }
+        if (self::transition_until() > time() && self::core_ready()) {
+            return 'core';
+        }
+        return null;
+    }
+
+    /**
+     * Can the Moodle AI subsystem generate text on this site?
+     *
+     * @return bool
+     */
+    protected static function core_ready(): bool {
+        if (!class_exists('\\core_ai\\manager') || !class_exists('\\core_ai\\aiactions\\generate_text')) {
+            return false;
+        }
+        try {
+            $manager = \core\di::get(\core_ai\manager::class);
+            return $manager->is_action_available(\core_ai\aiactions\generate_text::class);
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
+    /**
+     * The site's Bring your own AI licence, as the shared engine sees it for Course Kit.
+     *
+     * @return array|null The engine's licence status (byok, reason, plan, until, ingrace, ...), or null without the engine.
+     */
+    public static function licence_status(): ?array {
+        if (!self::engine_installed()) {
+            return null;
+        }
+        return \local_aiconfig\byok\licence::status(self::COMPONENT);
+    }
+
+    /**
+     * Why Bring your own AI cannot be used now, or null when it can.
+     *
+     * @return string|null
+     */
+    public static function byok_reason(): ?string {
+        if (self::byok_route() !== null) {
+            return null;
+        }
+        if (!self::engine_installed()) {
+            return get_string('byok_noengine', 'mod_coursekit');
+        }
+        $status = self::licence_status();
+        if (empty($status['byok'])) {
+            $reason = in_array($status['reason'], ['nokey', 'invalid', 'wrongsite', 'nobyok', 'revoked', 'expired', 'notcovered'])
+                ? $status['reason'] : 'nokey';
+            return get_string('byok_licence_' . $reason, 'mod_coursekit');
+        }
+        $source = \local_aiconfig\byok\router::configured(\local_aiconfig\byok\router::TEXT);
+        if ($source === \local_aiconfig\byok\router::CREDITS) {
+            return get_string('byok_textcredits', 'mod_coursekit');
+        }
+        return get_string('byok_notready', 'mod_coursekit');
+    }
+
+    /**
+     * Template context for the Bring your own AI licence panel in the admin centre.
+     *
+     * @param string $provider The chosen provider.
+     * @return array
+     */
+    public static function licence_panel(string $provider): array {
+        $status = self::licence_status();
+        $route = self::byok_route();
+        $until = self::transition_until();
+        $date = fn(int $time) => $time ? userdate($time, get_string('strftimedate', 'langconfig')) : '';
+        return [
+            'engine' => self::engine_installed(),
+            'active' => !empty($status['byok']),
+            'plan' => $status ? ucfirst((string) $status['plan']) : '',
+            'ingrace' => !empty($status['ingrace']),
+            'graceuntil' => $date((int) ($status['until'] ?? 0)),
+            'renews' => $date((int) ($status['renews'] ?? 0)),
+            'ending' => !empty($status['ending']),
+            'model' => $route === 'engine' ? self::engine_model() : '',
+            'transition' => $provider === self::PROVIDER_BYOK && $route === 'core',
+            'transitionuntil' => $date($until),
+            'reason' => $provider === self::PROVIDER_BYOK ? self::byok_reason() : null,
+            'manageurl' => (new \moodle_url('/local/aiconfig/byok.php', ['plugin' => self::COMPONENT]))->out(false),
+            'websiteurl' => 'https://lms-labs.com',
+        ];
     }
 
     /**
@@ -82,7 +219,7 @@ class ai {
         if (self::provider() === self::PROVIDER_LMSLABS) {
             return lmslabs_client::configured();
         }
-        return class_exists('\core_ai\manager') && class_exists('\core_ai\aiactions\generate_text');
+        return self::byok_route() !== null;
     }
 
     /**
@@ -97,10 +234,10 @@ class ai {
         if (!design_system::is_approved()) {
             return get_string('ds_notapproved', 'mod_coursekit');
         }
-        if (self::provider() === self::PROVIDER_LMSLABS && !lmslabs_client::configured()) {
-            return get_string('lmslabs_notconfigured', 'mod_coursekit');
+        if (self::provider() === self::PROVIDER_LMSLABS) {
+            return lmslabs_client::configured() ? null : get_string('lmslabs_notconfigured', 'mod_coursekit');
         }
-        return null;
+        return self::byok_reason();
     }
 
     /**
@@ -110,18 +247,28 @@ class ai {
      * @return bool
      */
     public static function available(\context $context): bool {
-        if (!self::enabled() || !has_capability('mod/coursekit:useai', $context)) {
-            return false;
-        }
-        if (self::provider() === self::PROVIDER_LMSLABS) {
-            return true;
-        }
-        try {
-            $manager = \core\di::get(\core_ai\manager::class);
-            return $manager->is_action_available(\core_ai\aiactions\generate_text::class);
-        } catch (\Throwable $e) {
-            return false;
-        }
+        return self::enabled() && has_capability('mod/coursekit:useai', $context);
+    }
+
+    /**
+     * Does the AI usage policy come from Moodle core (only when calling Moodle AI directly)?
+     *
+     * @return bool
+     */
+    protected static function core_policy(): bool {
+        return self::provider() === self::PROVIDER_BYOK && self::byok_route() === 'core';
+    }
+
+    /** @var string[] User preferences that record AI policy acceptance: LMS Labs credits, Bring your own AI. */
+    public const POLICY_PREFERENCES = ['mod_coursekit_aipolicy', 'mod_coursekit_aipolicy_byok'];
+
+    /**
+     * The user preference for the current provider's AI policy, so changing provider asks again.
+     *
+     * @return string
+     */
+    public static function policy_preference(): string {
+        return self::provider() === self::PROVIDER_BYOK ? self::POLICY_PREFERENCES[1] : self::POLICY_PREFERENCES[0];
     }
 
     /**
@@ -131,8 +278,8 @@ class ai {
      * @return bool
      */
     public static function policy_accepted(int $userid): bool {
-        if (self::provider() === self::PROVIDER_LMSLABS) {
-            return (bool) get_user_preferences('mod_coursekit_aipolicy', 0, $userid);
+        if (!self::core_policy()) {
+            return (bool) get_user_preferences(self::policy_preference(), 0, $userid);
         }
         return (bool) \core_ai\manager::get_user_policy_status($userid);
     }
@@ -144,8 +291,8 @@ class ai {
      * @param int $contextid
      */
     public static function accept_policy(int $userid, int $contextid): void {
-        if (self::provider() === self::PROVIDER_LMSLABS) {
-            set_user_preference('mod_coursekit_aipolicy', time(), $userid);
+        if (!self::core_policy()) {
+            set_user_preference(self::policy_preference(), time(), $userid);
             return;
         }
         \core_ai\manager::user_policy_accepted($userid, $contextid);
@@ -157,10 +304,13 @@ class ai {
      * @return string HTML.
      */
     public static function policy_text(): string {
-        if (self::provider() === self::PROVIDER_LMSLABS) {
-            return get_string('ai_policy_lmslabs', 'mod_coursekit');
+        if (self::core_policy()) {
+            return get_string('userpolicy', 'core_ai');
         }
-        return get_string('userpolicy', 'core_ai');
+        if (self::provider() === self::PROVIDER_BYOK) {
+            return get_string('ai_policy_byok', 'mod_coursekit');
+        }
+        return get_string('ai_policy_lmslabs', 'mod_coursekit');
     }
 
     /**
@@ -252,7 +402,7 @@ class ai {
             'targetid' => $targetid,
             'prompt' => $prompt,
             'response' => '',
-            'provider' => self::provider(),
+            'provider' => self::log_provider(),
             'credits' => 0,
             'sanitised' => 0,
             'status' => self::STATUS_PENDING,
@@ -270,6 +420,9 @@ class ai {
             if ($e instanceof \moodle_exception) {
                 throw $e;
             }
+            if (self::provider() === self::PROVIDER_BYOK) {
+                throw new \moodle_exception('ai_error', 'mod_coursekit', '', shorten_text(s($e->getMessage()), 200));
+            }
             throw new \moodle_exception('lmslabs_unreachable', 'mod_coursekit');
         }
         [$html, $changes] = design_system::enforce(self::clean_output($raw));
@@ -285,7 +438,34 @@ class ai {
     }
 
     /**
+     * The provider recorded in the AI log: lmslabs, byok, or core during the transition period.
+     *
+     * @return string
+     */
+    public static function log_provider(): string {
+        if (self::provider() === self::PROVIDER_LMSLABS) {
+            return self::PROVIDER_LMSLABS;
+        }
+        return self::byok_route() === 'core' ? self::PROVIDER_CORE : self::PROVIDER_BYOK;
+    }
+
+    /**
+     * Split a prompt from build_prompt() into system instructions and the request, for providers that take
+     * a system prompt. Joining the two with a blank line gives back the exact prompt LMS Labs credits use.
+     *
+     * @param string $prompt
+     * @return string[] [system, user]
+     */
+    public static function split_prompt(string $prompt): array {
+        $parts = explode("\n\n", $prompt, 2);
+        return count($parts) === 2 ? [$parts[0], $parts[1]] : ['', $prompt];
+    }
+
+    /**
      * Send the prompt to the chosen provider.
+     *
+     * The same prompt text goes to every provider, so LMS Labs credits and Bring your own AI drafts follow the
+     * same instructions; the design system check then runs on every draft whichever provider wrote it.
      *
      * @param \context $context
      * @param string $prompt
@@ -297,6 +477,15 @@ class ai {
         if (self::provider() === self::PROVIDER_LMSLABS) {
             $result = lmslabs_client::generate($prompt);
             return [$result['content'], $result['credits'], $result['model']];
+        }
+        $route = self::byok_route();
+        if ($route === 'engine') {
+            [$system, $user] = self::split_prompt($prompt);
+            $text = \local_aiconfig\byok\ai::text(self::COMPONENT, $system, $user, ['maxtokens' => 8000]);
+            return [$text, 0, self::engine_model()];
+        }
+        if ($route !== 'core') {
+            throw new \moodle_exception('ai_error', 'mod_coursekit', '', (string) self::byok_reason());
         }
         $action = new \core_ai\aiactions\generate_text(
             contextid: $context->id,
@@ -314,6 +503,24 @@ class ai {
             $model = (string) $data['id'];
         }
         return [(string) ($data['generatedcontent'] ?? ''), 0, $model];
+    }
+
+    /**
+     * A short description of where a Bring your own AI text call went, for the AI log (never a key).
+     *
+     * @return string e.g. "anthropic: claude-sonnet-5-5" or "Moodle AI".
+     */
+    public static function engine_model(): string {
+        if (!self::engine_installed()) {
+            return '';
+        }
+        $router = \local_aiconfig\byok\router::class;
+        $source = $router::source(self::COMPONENT, $router::TEXT);
+        if ($source === $router::MOODLE) {
+            return 'Moodle AI';
+        }
+        $vendor = $router::vendor($router::TEXT);
+        return $vendor ? $vendor . ': ' . \local_aiconfig\byok\ai::model($vendor, 'text') : '';
     }
 
     /**

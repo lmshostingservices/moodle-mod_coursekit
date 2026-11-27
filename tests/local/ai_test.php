@@ -115,4 +115,73 @@ final class ai_test extends \advanced_testcase {
         $this->assertTrue(lmslabs_client::configured());
         $this->assertFalse(lmslabs_client::valid_url('https://'));
     }
+
+    /**
+     * An empty API URL means the live LMS Labs service, so only the API key is needed.
+     */
+    public function test_lmslabs_defaults_to_live_service(): void {
+        $this->resetAfterTest();
+        $this->assertFalse(lmslabs_client::configured());
+        set_config('lmslabsapikey', 'secret', 'mod_coursekit');
+        $this->assertTrue(lmslabs_client::configured());
+        $this->assertSame('/api/moodle/coursekit/generate', lmslabs_client::PATH_GENERATE);
+        $this->assertSame('/api/moodle/credits', lmslabs_client::PATH_CREDITS);
+    }
+
+    /**
+     * Generate reads the LMS Labs Moodle plugin answer: content, credits used and the new balance.
+     */
+    public function test_lmslabs_generate_reads_answer(): void {
+        $this->resetAfterTest();
+        set_config('lmslabsapikey', 'secret', 'mod_coursekit');
+        \curl::mock_response(json_encode([
+            'success' => true, 'content' => '<p>Hello</p>', 'creditsUsed' => 2, 'creditsRemaining' => 98,
+            'model' => 'claude-sonnet-5-5',
+        ]));
+        $result = lmslabs_client::generate('Write a welcome.');
+        $this->assertSame('<p>Hello</p>', $result['content']);
+        $this->assertSame(2, $result['credits']);
+        $this->assertSame(98, $result['balance']);
+        $this->assertSame('claude-sonnet-5-5', $result['model']);
+        $this->assertSame(98, lmslabs_client::balance(), 'The balance from the last answer is cached.');
+    }
+
+    /**
+     * Running out of credits is a 200 answer with INSUFFICIENT_CREDITS, and gets a clear message.
+     */
+    public function test_lmslabs_insufficient_credits(): void {
+        $this->resetAfterTest();
+        set_config('lmslabsapikey', 'secret', 'mod_coursekit');
+        \curl::mock_response(json_encode([
+            'success' => false, 'error' => 'INSUFFICIENT_CREDITS', 'purchaseUrl' => 'https://lms-labs.com/pricing',
+        ]));
+        try {
+            lmslabs_client::generate('Write a welcome.');
+            $this->fail('Expected an exception.');
+        } catch (\moodle_exception $e) {
+            $this->assertSame('lmslabs_nocredits', $e->errorcode);
+        }
+    }
+
+    /**
+     * The balance endpoint answers {success, credits, isUnlimited}; unlimited sites show as unlimited.
+     */
+    public function test_lmslabs_balance_and_unlimited(): void {
+        $this->resetAfterTest();
+        set_config('lmslabsapikey', 'secret', 'mod_coursekit');
+        \curl::mock_response(json_encode(['success' => true, 'credits' => 40, 'isUnlimited' => false]));
+        $this->assertSame(40, lmslabs_client::balance());
+
+        \cache::make('mod_coursekit', 'credits')->purge();
+        \curl::mock_response(json_encode(['success' => true, 'credits' => 999999, 'isUnlimited' => true]));
+        $this->assertSame(lmslabs_client::UNLIMITED, lmslabs_client::balance());
+
+        \cache::make('mod_coursekit', 'credits')->purge();
+        \curl::mock_response(json_encode(['success' => true, 'credits' => -1]));
+        $this->assertSame(lmslabs_client::UNLIMITED, lmslabs_client::balance());
+
+        \cache::make('mod_coursekit', 'credits')->purge();
+        \curl::mock_response(json_encode(['success' => false, 'error' => 'Invalid credentials']));
+        $this->assertNull(lmslabs_client::balance(), 'A refused key shows no balance instead of an error.');
+    }
 }

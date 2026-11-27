@@ -71,11 +71,11 @@ if (
         $settings->add(new admin_setting_configselect(
             'mod_coursekit/aiprovider',
             get_string('provider', 'mod_coursekit'),
-            '',
-            'core',
+            get_string('provider_desc', 'mod_coursekit'),
+            'lmslabs',
             [
                 'lmslabs' => get_string('provider_lmslabs', 'mod_coursekit'),
-                'core' => get_string('provider_core', 'mod_coursekit'),
+                'byok' => get_string('provider_byok', 'mod_coursekit'),
             ]
         ));
         $settings->add(new \mod_coursekit\admin\setting_httpsurl(

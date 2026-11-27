@@ -74,7 +74,12 @@ class provider implements
             'coursedetails' => 'privacy:metadata:lmslabs:coursedetails',
             'siteid' => 'privacy:metadata:lmslabs:siteid',
         ], 'privacy:metadata:lmslabs');
+        $collection->add_external_location_link('byok', [
+            'prompt' => 'privacy:metadata:byok:prompt',
+            'coursedetails' => 'privacy:metadata:byok:coursedetails',
+        ], 'privacy:metadata:byok');
         $collection->add_user_preference('mod_coursekit_aipolicy', 'privacy:metadata:preference:aipolicy');
+        $collection->add_user_preference('mod_coursekit_aipolicy_byok', 'privacy:metadata:preference:aipolicy_byok');
         return $collection;
     }
 
@@ -212,15 +217,7 @@ class provider implements
                 }
             }
         }
-        $pref = get_user_preferences('mod_coursekit_aipolicy', null, $userid);
-        if ($pref !== null) {
-            writer::export_user_preference(
-                'mod_coursekit',
-                'mod_coursekit_aipolicy',
-                transform::datetime($pref),
-                get_string('privacy:metadata:preference:aipolicy', 'mod_coursekit')
-            );
-        }
+        self::export_user_preferences($userid);
     }
 
     /**
@@ -229,14 +226,16 @@ class provider implements
      * @param int $userid
      */
     public static function export_user_preferences(int $userid) {
-        $pref = get_user_preferences('mod_coursekit_aipolicy', null, $userid);
-        if ($pref !== null) {
-            writer::export_user_preference(
-                'mod_coursekit',
-                'mod_coursekit_aipolicy',
-                transform::datetime($pref),
-                get_string('privacy:metadata:preference:aipolicy', 'mod_coursekit')
-            );
+        foreach (\mod_coursekit\local\ai::POLICY_PREFERENCES as $name) {
+            $pref = get_user_preferences($name, null, $userid);
+            if ($pref !== null) {
+                writer::export_user_preference(
+                    'mod_coursekit',
+                    $name,
+                    transform::datetime($pref),
+                    get_string('privacy:metadata:preference:' . substr($name, strlen('mod_coursekit_')), 'mod_coursekit')
+                );
+            }
         }
     }
 
