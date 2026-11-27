@@ -1,0 +1,52 @@
+name: Release
+
+# Push a tag like v1.3.0 to build the installable Moodle ZIP and publish a GitHub Release.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the tag matches version.php
+        id: meta
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          release=$(sed -n "s/^\$plugin->release *= *'\([^']*\)'.*/\1/p" version.php)
+          maturity=$(sed -n 's/^\$plugin->maturity *= *\(MATURITY_[A-Z]*\).*/\1/p' version.php)
+          if [ "${TAG#v}" != "$release" ]; then
+            echo "::error::Tag $TAG does not match version.php release $release"; exit 1
+          fi
+          # Release notes: this version's section of CHANGES.md.
+          awk -v v="## $release " 'index($0, v) == 1 {on=1; next} /^## / {on=0} on' CHANGES.md > notes.md
+          [ -s notes.md ] || { echo "::error::No CHANGES.md section for $release"; exit 1; }
+          echo "zip=mod_coursekit_$TAG.zip" >> "$GITHUB_OUTPUT"
+          if [ "$maturity" = "MATURITY_STABLE" ]; then echo "pre=" >> "$GITHUB_OUTPUT"; else echo "pre=--prerelease" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Build the Moodle plugin ZIP
+        # Moodle's plugin installer expects one top-level folder named after the plugin (mod/coursekit).
+        run: |
+          mkdir -p dist
+          git archive --prefix=coursekit/ HEAD | tar -x -C dist
+          rm -rf dist/coursekit/.github
+          cd dist
+          zip -qr -X "${{ steps.meta.outputs.zip }}" coursekit
+          sha256sum "${{ steps.meta.outputs.zip }}" > "${{ steps.meta.outputs.zip }}.sha256"
+          unzip -l "${{ steps.meta.outputs.zip }}" | tail -1
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" \
+            "dist/${{ steps.meta.outputs.zip }}" "dist/${{ steps.meta.outputs.zip }}.sha256" \
+            --title "Course Kit $TAG" --notes-file notes.md --verify-tag ${{ steps.meta.outputs.pre }}
