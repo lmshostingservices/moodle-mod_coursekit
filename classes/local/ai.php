@@ -70,8 +70,8 @@ class ai {
 
     /** @var string Frankenstyle name the licence must cover. */
     public const COMPONENT = 'mod_coursekit';
-    /** @var int Lowest local_aiconfig version with the Bring your own AI engine (1.1.0). */
-    public const AICONFIG_MIN_VERSION = 2026112600;
+    /** @var int Lowest local_aiconfig version with the Bring your own AI engine and per-plugin plans (1.2.0). */
+    public const AICONFIG_MIN_VERSION = 2026112700;
     /** @var int Days a site upgraded from 1.2 keeps using Moodle AI directly before it needs a licence. */
     public const TRANSITION_DAYS = 30;
 
@@ -86,7 +86,7 @@ class ai {
     }
 
     /**
-     * Is the shared Bring your own AI engine (local_aiconfig 1.1.0 or later) installed?
+     * Is the shared Bring your own AI engine (local_aiconfig 1.2.0 or later) installed?
      *
      * @return bool
      */

@@ -341,7 +341,9 @@ switch ($tab) {
             'licence' => ai::licence_panel($provider),
             'apiurl' => get_config('mod_coursekit', 'lmslabsapiurl'),
             'haskey' => (string) get_config('mod_coursekit', 'lmslabsapikey') !== '',
-            'balance' => $balance,
+            'balance' => $balance === null ? '' : ($balance === lmslabs_client::UNLIMITED
+                ? get_string('lmslabs_unlimited', 'mod_coursekit')
+                : get_string('lmslabs_balance', 'mod_coursekit', $balance)),
             'hasbalance' => $balance !== null,
             'retentions' => $retentions,
             'dailylimit' => ai::daily_limit(),

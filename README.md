@@ -56,9 +56,9 @@ With a yearly LMS Labs Bring your own AI subscription, Course Kit drafts with yo
 - **Moodle AI**: any provider set up under Site administration > General > AI that can generate text (Moodle 4.5: OpenAI, Azure OpenAI; 5.2: also Gemini, AWS Bedrock, Ollama, DeepSeek; 5.3: also Anthropic).
 - **Your own key**: Anthropic, OpenAI or Google Gemini, entered once for every LMS Labs plugin.
 
-Keys and the licence live in **AI Grader Central Config** (`local_aiconfig`) 1.1.0 or later, at Site administration > Plugins > Local plugins > Bring your own AI. Course Kit never stores provider keys. To set it up:
+Keys and the licence live in **AI Grader Central Config** (`local_aiconfig`) 1.2.0 or later, at Site administration > Plugins > Local plugins > Bring your own AI. Course Kit never stores provider keys. To set it up:
 
-1. Install AI Grader Central Config 1.1.0 or later.
+1. Install AI Grader Central Config 1.2.0 or later.
 2. In Course Kit's admin centre, open AI and compliance, choose **Bring your own AI** and select **Subscribe yearly**. This opens the Course Kit plan (US$500 per year plus GST) on the Bring your own AI page; Stripe Checkout takes payment and the licence key installs itself when you return.
 3. On the Bring your own AI page, set **Text** to Moodle AI or your own key.
 
@@ -70,25 +70,27 @@ If the subscription lapses, AI drafting keeps working for a 14-day grace period 
 
 ## Outside service: LMS Labs credits (optional)
 
-AI drafting can use the LMS Labs AI service, with no subscription. This is a paid service from LMS Hosting Services. To use it, get an API URL and key from your LMS Labs account, then choose "LMS Labs credits" in the admin centre (AI and compliance) and enter them. The URL must use https.
+AI drafting can use the LMS Labs AI service, with no subscription. This is a paid service from LMS Hosting Services. To use it, get an API key for your site from your LMS Labs account, then choose "LMS Labs credits" in the admin centre (AI and compliance) and enter it. The API URL can stay empty for the LMS Labs service (https://lms-labs.com); a custom URL must use https.
 
-When it is used, the teacher's brief and basic course details (course name, short name, category, dates and learning outcome names) are sent to LMS Labs with an anonymous site identifier for billing. No learner data and no user identity is sent. Without a key, Course Kit works fully and AI drafting can use Bring your own AI or stay off.
+When it is used, the teacher's brief and basic course details (course name, short name, category, dates and learning outcome names) are sent to LMS Labs with the site address and API key, which LMS Labs uses to bill credits. No learner data and no user identity is sent. Without a key, Course Kit works fully and AI drafting can use Bring your own AI or stay off.
 
 API used by the client in `classes/local/lmslabs_client.php`:
 
-- `POST {apiurl}/v1/coursekit/generate` with `{prompt, format, plugin, pluginversion}`, Bearer API key and an anonymous `X-LMSLabs-Site` header. Expected reply: `{success, content, credits_used, credits_remaining, model}`. HTTP 402 means not enough credits.
-- `GET {apiurl}/v1/credits` returns `{success, credits_remaining}`.
+It uses the same contract as every LMS Labs Moodle plugin (`siteUrl` and `apiKey` in the JSON body, or the query string for GET, over https):
+
+- `POST {apiurl}/api/moodle/coursekit/generate` with `{siteUrl, apiKey, prompt, format, pluginComponent, pluginVersion, moodleVersion}`. Reply: `{success, content, creditsUsed, creditsRemaining, isUnlimited, model}`. Out of credits is HTTP 200 with `{success: false, error: "INSUFFICIENT_CREDITS", purchaseUrl}`; HTTP 401 means the key was not issued for this site.
+- `GET {apiurl}/api/moodle/credits?siteUrl=&apiKey=` returns `{success, credits, isUnlimited}`.
 
 ## Requirements
 
-Moodle 4.5 to 5.3 and PHP 8.1 or later (Moodle 5.x needs PHP 8.2 or later). Bring your own AI also needs AI Grader Central Config (`local_aiconfig`) 1.1.0 or later and the PHP sodium extension. Works with PostgreSQL and MySQL/MariaDB. Learning outcome links to activities need Moodle 5.3.
+Moodle 4.5 to 5.3 and PHP 8.1 or later (Moodle 5.x needs PHP 8.2 or later). Bring your own AI also needs AI Grader Central Config (`local_aiconfig`) 1.2.0 or later and the PHP sodium extension. Works with PostgreSQL and MySQL/MariaDB. Learning outcome links to activities need Moodle 5.3.
 
 ## Installation
 
 1. Unzip into `mod/coursekit` (on Moodle 5.1 and later, `public/mod/coursekit`), or upload the ZIP at Site administration > Plugins > Install plugins.
 2. Visit Site administration > Notifications.
 3. Open Site administration > Plugins > Activity modules > Course Kit to review the starter templates and approve the design system.
-4. Optional: switch on AI drafting in the admin centre's AI and compliance tab, with LMS Labs credits or Bring your own AI (needs AI Grader Central Config 1.1.0 or later).
+4. Optional: switch on AI drafting in the admin centre's AI and compliance tab, with LMS Labs credits or Bring your own AI (needs AI Grader Central Config 1.2.0 or later).
 
 ## Support
 

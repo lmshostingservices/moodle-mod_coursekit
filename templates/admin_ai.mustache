@@ -81,11 +81,11 @@
         <hr class="lx-divider">
         <div class="d-flex justify-content-between align-items-center mb-2">
             <p class="mds-label mb-0">{{#str}} lmslabs_account, mod_coursekit {{/str}}</p>
-            {{#hasbalance}}<span class="mds-badge mds-badge--success"><i class="fa-solid fa-coins" aria-hidden="true"></i>{{#str}} lmslabs_balance, mod_coursekit, {{balance}} {{/str}}</span>{{/hasbalance}}
+            {{#hasbalance}}<span class="mds-badge mds-badge--success"><i class="fa-solid fa-coins" aria-hidden="true"></i>{{balance}}</span>{{/hasbalance}}
         </div>
         <div class="mds-field">
             <label for="ck-apiurl">{{#str}} settings_lmslabsapiurl, mod_coursekit {{/str}}</label>
-            <input class="form-control" type="url" id="ck-apiurl" name="lmslabsapiurl" value="{{apiurl}}" placeholder="https://api.example.com" pattern="https://.+" aria-describedby="ck-apiurl-help">
+            <input class="form-control" type="url" id="ck-apiurl" name="lmslabsapiurl" value="{{apiurl}}" placeholder="https://lms-labs.com" pattern="https://.+" aria-describedby="ck-apiurl-help">
             <p class="mds-supporting" id="ck-apiurl-help">{{#str}} settings_lmslabsapiurl_desc, mod_coursekit {{/str}}</p>
         </div>
         <div class="mds-field">

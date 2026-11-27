@@ -28,7 +28,7 @@ namespace mod_coursekit\local;
 /**
  * Bring your own AI tests: licence, routing, prompt parity, logging and the 1.2 transition.
  *
- * Tests that need the shared engine are skipped when AI Grader Central Config 1.1.0 is not installed.
+ * Tests that need the shared engine are skipped when AI Grader Central Config 1.2.0 is not installed.
  *
  * @package    mod_coursekit
  * @category   test
@@ -68,7 +68,7 @@ final class byok_test extends \advanced_testcase {
      */
     protected function require_engine(): void {
         if (!ai::engine_installed()) {
-            $this->markTestSkipped('AI Grader Central Config 1.1.0 or later is not installed.');
+            $this->markTestSkipped('AI Grader Central Config 1.2.0 or later is not installed.');
         }
     }
 
