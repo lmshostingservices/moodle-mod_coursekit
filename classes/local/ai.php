@@ -202,7 +202,7 @@ class ai {
             'transition' => $provider === self::PROVIDER_BYOK && $route === 'core',
             'transitionuntil' => $date($until),
             'reason' => $provider === self::PROVIDER_BYOK ? self::byok_reason() : null,
-            'manageurl' => (new \moodle_url('/local/aiconfig/byok.php'))->out(false),
+            'manageurl' => (new \moodle_url('/local/aiconfig/byok.php', ['plugin' => self::COMPONENT]))->out(false),
             'websiteurl' => 'https://lms-labs.com',
         ];
     }

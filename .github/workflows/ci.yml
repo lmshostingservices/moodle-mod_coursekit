@@ -36,9 +36,8 @@ jobs:
         options: --health-cmd="mysqladmin ping -h 127.0.0.1" --health-interval 10s --health-timeout 5s --health-retries 10
 
     env:
-      # Branch of AI Grader Central Config (local_aiconfig) with the Bring your own AI engine.
-      # Switch to main once lmshostingservices/moodle-local_aiconfig PR #5 (1.1.0) is merged.
-      AICONFIG_BRANCH: claude/project-thread-81gwss
+      # AI Grader Central Config (local_aiconfig) 1.1.0+, which has the Bring your own AI engine.
+      AICONFIG_BRANCH: main
 
     strategy:
       fail-fast: false

@@ -25,8 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'mod_coursekit';
-$plugin->version   = 2026112601;
+$plugin->version   = 2026112700;
 $plugin->release   = '1.3.0';
 $plugin->requires  = 2024100700; // Moodle 4.5 (core AI subsystem).
 $plugin->supported = [405, 503];
-$plugin->maturity  = MATURITY_BETA;
+$plugin->maturity  = MATURITY_STABLE;

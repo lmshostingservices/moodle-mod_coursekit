@@ -43,7 +43,7 @@ Course Kit's AI drafting writes course information for teachers to review. It do
 
 | | LMS Labs credits | Bring your own AI |
 |---|---|---|
-| Course Kit | One-off purchase | Yearly subscription: **US$500 per year plus GST** (the "All LMS Labs plugins" Bring your own AI plan) |
+| Course Kit | One-off purchase | Yearly subscription: **US$500 per year plus GST** for Course Kit alone, no tiers |
 | AI drafting | Charged to your LMS Labs credits | Your own provider bills you directly; no LMS Labs credits used |
 | Where AI calls run | LMS Labs server | Your Moodle site, straight to your provider |
 
@@ -59,7 +59,7 @@ With a yearly LMS Labs Bring your own AI subscription, Course Kit drafts with yo
 Keys and the licence live in **AI Grader Central Config** (`local_aiconfig`) 1.1.0 or later, at Site administration > Plugins > Local plugins > Bring your own AI. Course Kit never stores provider keys. To set it up:
 
 1. Install AI Grader Central Config 1.1.0 or later.
-2. In Course Kit's admin centre, open AI and compliance, choose **Bring your own AI** and select **Subscribe yearly**. Stripe Checkout takes payment and the licence key installs itself when you return.
+2. In Course Kit's admin centre, open AI and compliance, choose **Bring your own AI** and select **Subscribe yearly**. This opens the Course Kit plan (US$500 per year plus GST) on the Bring your own AI page; Stripe Checkout takes payment and the licence key installs itself when you return.
 3. On the Bring your own AI page, set **Text** to Moodle AI or your own key.
 
 Course Kit only uses the Text service. Calls go from your Moodle site straight to your provider; LMS Labs only sees the daily licence check. Drafts get exactly the same instructions as LMS Labs credits drafts, and the design system check, human review, learner label and AI log work the same way. "Manage Bring your own AI" opens the licence page, where "Manage billing" opens Stripe's billing portal.
