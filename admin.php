@@ -48,6 +48,7 @@ if ($tab === 'overview' && !has_capability('mod/coursekit:managetemplates', cont
     $tab = 'log';
 }
 
+require_login();
 admin_externalpage_setup('mod_coursekit_admin', '', ['tab' => $tab]);
 $syscontext = context_system::instance();
 require_capability($tabs[$tab]['cap'], $syscontext);
@@ -62,7 +63,7 @@ if ($action !== '') {
     switch ($tab . '/' . $action) {
         case 'design/save':
         case 'design/approve':
-            $accent = strtolower(optional_param('accent', '#0f6cbf', PARAM_RAW_TRIMMED));
+            $accent = strtolower(trim(optional_param('accent', '#0f6cbf', PARAM_TEXT)));
             if (!preg_match('/^#[0-9a-f]{6}$/', $accent)) {
                 $accent = '#0f6cbf';
             }
@@ -92,7 +93,7 @@ if ($action !== '') {
                 $provider === ai::PROVIDER_BYOK ? ai::PROVIDER_BYOK : ai::PROVIDER_LMSLABS,
                 'mod_coursekit'
             );
-            $apiurl = trim(optional_param('lmslabsapiurl', '', PARAM_RAW_TRIMMED));
+            $apiurl = trim(optional_param('lmslabsapiurl', '', PARAM_TEXT));
             $message = get_string('changessaved');
             $tone = \core\output\notification::NOTIFY_SUCCESS;
             if ($apiurl === '' || lmslabs_client::valid_url($apiurl)) {
@@ -101,7 +102,7 @@ if ($action !== '') {
                 $message = get_string('lmslabs_httpsonly', 'mod_coursekit');
                 $tone = \core\output\notification::NOTIFY_WARNING;
             }
-            $key = optional_param('lmslabsapikey', '', PARAM_RAW_TRIMMED);
+            $key = trim(optional_param('lmslabsapikey', '', PARAM_TEXT));
             if (optional_param('removekey', 0, PARAM_BOOL)) {
                 set_config('lmslabsapikey', '', 'mod_coursekit');
             } else if ($key !== '') {

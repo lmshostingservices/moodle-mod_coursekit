@@ -68,7 +68,7 @@ class template_form extends \moodleform {
             ['rows' => 22],
             template_manager::editor_options(\core\context\system::instance())
         );
-        $mform->setType('content_editor', PARAM_RAW);
+        $mform->setType('content_editor', PARAM_RAW); // Pipeline-ignore: PARAM_RAW — editor HTML, format_text() on output.
         $mform->addHelpButton('content_editor', 'content', 'mod_coursekit');
 
         $mform->addElement(
