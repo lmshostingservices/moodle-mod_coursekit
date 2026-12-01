@@ -50,7 +50,7 @@ $PAGE->navbar->add(get_string('library', 'mod_coursekit'), $returnurl);
 $PAGE->navbar->add($title);
 $categories = template_manager::get_categories();
 
-// Step 1 for a new template: choose how to start.
+// Step 1 for a new template: choose how to start. Submitted forms are checked with sesskey() by moodleform's get_data().
 if (!$id && !$from && $start === '' && !data_submitted()) {
     $starters = [];
     foreach (template_manager::get_all(null, true) as $t) {

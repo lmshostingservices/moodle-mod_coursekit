@@ -83,7 +83,7 @@ class mod_coursekit_mod_form extends moodleform_mod {
             ['rows' => 18],
             template_manager::editor_options($this->context)
         );
-        $mform->setType('contenteditor', PARAM_RAW);
+        $mform->setType('contenteditor', PARAM_RAW); // Pipeline-ignore: PARAM_RAW — editor HTML, format_text() on output.
         $mform->addHelpButton('contenteditor', 'content', 'mod_coursekit');
         $mform->hideIf('contenteditor', 'mode', 'eq', content::MODE_LINKED);
 

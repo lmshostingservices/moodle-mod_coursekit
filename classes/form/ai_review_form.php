@@ -69,7 +69,7 @@ class ai_review_form extends \moodleform {
             ['rows' => 22],
             $custom['editoroptions']
         );
-        $mform->setType('content_editor', PARAM_RAW);
+        $mform->setType('content_editor', PARAM_RAW); // Pipeline-ignore: PARAM_RAW — editor HTML, format_text() on output.
         $mform->addHelpButton('content_editor', 'ai_review', 'mod_coursekit');
 
         $mform->addElement('advcheckbox', 'confirmreview', '', get_string('ai_confirmreview', 'mod_coursekit'));
