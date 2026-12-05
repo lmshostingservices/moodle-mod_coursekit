@@ -31,9 +31,9 @@ jobs:
           if [ "${TAG#v}" != "$release" ]; then
             echo "::error::Tag $TAG does not match version.php release $release"; exit 1
           fi
-          # Release notes: this version's section of CHANGES.md.
-          awk -v v="## $release " 'index($0, v) == 1 {on=1; next} /^## / {on=0} on' CHANGES.md > notes.md
-          [ -s notes.md ] || { echo "::error::No CHANGES.md section for $release"; exit 1; }
+          # Release notes: this version's section of CHANGELOG.md.
+          awk -v v="## $release " 'index($0, v) == 1 {on=1; next} /^## / {on=0} on' CHANGELOG.md > notes.md
+          [ -s notes.md ] || { echo "::error::No CHANGELOG.md section for $release"; exit 1; }
           echo "zip=mod_coursekit_$TAG.zip" >> "$GITHUB_OUTPUT"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           if [ "$maturity" = "MATURITY_STABLE" ]; then echo "pre=" >> "$GITHUB_OUTPUT"; else echo "pre=--prerelease" >> "$GITHUB_OUTPUT"; fi

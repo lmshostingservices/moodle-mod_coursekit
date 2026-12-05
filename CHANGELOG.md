@@ -1,6 +1,6 @@
-# Changes
+# Changelog
 
-## 1.3.0 (2026-11-27)
+## 1.3.0 - 2026-11-27
 
 Course Kit is now marked Stable: every go-live test on Moodle 4.5, 5.2 and 5.3 passed.
 
@@ -16,7 +16,7 @@ Changed
 - The AI log records "Bring your own AI" with the provider and model (never the key).
 - LMS Labs credits use the live LMS Labs Moodle plugin API (`/api/moodle/coursekit/generate` and `/api/moodle/credits`) with the site address and API key, the same as other LMS Labs plugins. The API URL can stay empty for https://lms-labs.com. Sites with unlimited credits see "Unlimited credits", and running out of credits gets a clear message.
 
-## 1.2.1 (2026-11-26)
+## 1.2.1 - 2026-11-26
 
 Fixed
 - The Course Kit activity list (mod/coursekit/index.php) crashed with a fatal error on every Moodle version.
@@ -29,7 +29,7 @@ Changed
 Added
 - Behat acceptance tests, and PHPUnit tests for backup and restore, default capabilities, the clean-up task and the activity list event.
 
-## 1.2.0 (2026-11-24)
+## 1.2.0 - 2026-11-24
 
 Fixed
 - Accordions now work for learners on Moodle 4.5 to 5.2. Moodle's HTML cleaner only accepts them from 5.3, so all five starter templates lost their FAQ sections on older versions.
@@ -59,7 +59,7 @@ Changed
 - Privacy API describes the course details and site identifier sent to LMS Labs and the published content in the log. The AI policy preference is removed on uninstall.
 - The Transparency safeguard is labelled as good practice, not a legal requirement.
 
-## 1.1.0 (2026-11-24)
+## 1.1.0 - 2026-11-24
 
 - Template studio: choose Blank, Copy a starter or Draft with AI, then build with one-click design blocks, course detail chips and a live preview.
 - Visual template picker on the activity form, with cards grouped by type and a preview filled with the course's real details.
@@ -70,6 +70,6 @@ Changed
 - Corner radius options now follow the MDS radius scale (4, 8, 12, 16).
 - Tested on Moodle 4.5, 5.0, 5.2 and 5.3 (PostgreSQL 16 and 17).
 
-## 1.0.0 (2026-11-24)
+## 1.0.0 - 2026-11-24
 
 - First release: template library, linked and copied content blocks, placeholders, design system studio with approval, visual admin centre, AI drafting through Moodle AI or LMS Labs credits with EU AI Act safeguards, Privacy API, backup and restore.
